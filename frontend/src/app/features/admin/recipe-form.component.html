@@ -1,0 +1,124 @@
+<p class="admin-lead"><a routerLink="/admin/recipes">← Back to recipes</a></p>
+<h2>{{ id() ? 'Edit recipe' : 'Add recipe' }}</h2>
+
+@if (message()) {
+  <p class="admin-msg admin-msg--ok">{{ message() }}</p>
+}
+@if (error()) {
+  <p class="admin-msg admin-msg--err">{{ error() }}</p>
+}
+
+<form class="recipe-form" [formGroup]="form" (ngSubmit)="submit()">
+  <label>
+    Name
+    <input formControlName="name" />
+    @if (form.controls.name.touched && form.controls.name.invalid) {
+      <span class="hint">Name is required.</span>
+    }
+  </label>
+
+  <label>
+    Category
+    <input formControlName="category" list="admin-cats" />
+    <datalist id="admin-cats">
+      @for (cat of categories(); track cat.value) {
+        <option [value]="cat.value">{{ formatCategory(cat.value) }}</option>
+      }
+    </datalist>
+    @if (form.controls.category.touched && form.controls.category.invalid) {
+      <span class="hint">Category is required.</span>
+    }
+  </label>
+
+  <label>
+    Description
+    <textarea formControlName="description" rows="3"></textarea>
+    @if (form.controls.description.touched && form.controls.description.invalid) {
+      <span class="hint">Description is required.</span>
+    }
+  </label>
+
+  <div class="split">
+    <label>
+      Regular price (₹)
+      <input type="number" min="0" formControlName="priceRegular" />
+      @if (form.controls.priceRegular.touched && form.controls.priceRegular.invalid) {
+        <span class="hint">Price is required.</span>
+      }
+    </label>
+    @if (isPizza()) {
+      <label>
+        Large price (₹)
+        <input type="number" min="0" formControlName="priceLarge" />
+      </label>
+    }
+  </div>
+
+  <div class="split">
+    <label>
+      Preparation time
+      <input formControlName="prepTime" placeholder="10 min" />
+      @if (form.controls.prepTime.touched && form.controls.prepTime.invalid) {
+        <span class="hint">Preparation time is required.</span>
+      }
+    </label>
+    <label>
+      Cooking time
+      <input formControlName="cookTime" placeholder="8 min" />
+      @if (form.controls.cookTime.touched && form.controls.cookTime.invalid) {
+        <span class="hint">Cooking time is required.</span>
+      }
+    </label>
+  </div>
+
+  <div class="split">
+    <label>
+      Serving
+      <input type="number" min="1" formControlName="serving" />
+      @if (form.controls.serving.touched && form.controls.serving.invalid) {
+        <span class="hint">Serving is required.</span>
+      }
+    </label>
+    <label>
+      Diet
+      <select formControlName="isVeg">
+        <option [ngValue]="true">Veg</option>
+        <option [ngValue]="false">Non-veg</option>
+      </select>
+    </label>
+  </div>
+
+  <label>
+    Ingredients (one per line)
+    <textarea formControlName="ingredients" rows="4"></textarea>
+    @if (form.controls.ingredients.touched && form.controls.ingredients.invalid) {
+      <span class="hint">Add at least one ingredient.</span>
+    }
+  </label>
+
+  <label>
+    Preparation steps (one per line)
+    <textarea formControlName="preparation" rows="4"></textarea>
+    @if (form.controls.preparation.touched && form.controls.preparation.invalid) {
+      <span class="hint">Add at least one preparation step.</span>
+    }
+  </label>
+
+  <label>Sauce <input formControlName="sauce" /></label>
+  <label>Filling <input formControlName="filling" /></label>
+  <label>Note <textarea formControlName="note" rows="2"></textarea></label>
+  <label>
+    Image
+    <input type="file" accept="image/*" (change)="onFile($event)" />
+  </label>
+  @if (preview()) {
+    <img [src]="preview()" alt="Recipe preview" style="max-width:220px;border-radius:12px" />
+  }
+
+  <div class="row-actions">
+    <button type="submit" class="btn btn-primary" [disabled]="saving()">
+      {{ saving() ? 'Saving…' : id() ? 'Save changes' : 'Add recipe' }}
+    </button>
+    <a class="btn btn-outline" routerLink="/admin/recipes">Cancel</a>
+  </div>
+</form>

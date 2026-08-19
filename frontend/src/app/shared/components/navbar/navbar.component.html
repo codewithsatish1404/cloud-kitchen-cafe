@@ -1,0 +1,130 @@
+<header class="navbar" role="banner">
+  <div class="navbar__inner container">
+    <a routerLink="/home" class="navbar__brand" aria-label="Cloud Kitchen Café — Home">
+      <span class="navbar__logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="16" cy="16" r="14" fill="currentColor" opacity="0.12" />
+          <path
+            d="M10 14c0-3.3 2.7-6 6-6s6 2.7 6 6v1H10v-1z"
+            stroke="currentColor"
+            stroke-width="1.5"
+            fill="none"
+          />
+          <path d="M9 15h14v2c0 3.9-3.1 7-7 7s-7-3.1-7-7v-2z" fill="currentColor" />
+          <path d="M14 9V7M18 9V7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+      </span>
+      <span class="navbar__brand-text">
+        <span class="navbar__brand-name">Cloud Kitchen Café</span>
+        <span class="navbar__brand-tag">Kitchen Management</span>
+      </span>
+    </a>
+
+    <button
+      type="button"
+      class="navbar__toggle"
+      [attr.aria-expanded]="menuOpen()"
+      aria-controls="main-navigation"
+      aria-label="Toggle navigation menu"
+      (click)="toggleMenu()"
+    >
+      <span class="navbar__toggle-bar" aria-hidden="true"></span>
+      <span class="navbar__toggle-bar" aria-hidden="true"></span>
+      <span class="navbar__toggle-bar" aria-hidden="true"></span>
+    </button>
+
+    <nav
+      id="main-navigation"
+      class="navbar__nav"
+      [class.navbar__nav--open]="menuOpen()"
+      aria-label="Main navigation"
+    >
+      <ul class="navbar__list">
+        @for (item of visibleItems(); track item.path) {
+          <li class="navbar__item">
+            <a
+              [routerLink]="item.path"
+              routerLinkActive="navbar__link--active"
+              class="navbar__link"
+              (click)="closeMenu()"
+            >
+              @switch (item.icon) {
+                @case ('home') {
+                  <svg class="navbar__icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path
+                      d="M10.707 2.293a1 1 0 00-1.414 0l-7 7A1 1 0 003 10v7a1 1 0 001 1h4a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1h4a1 1 0 001-1v-7a1 1 0 00-.293-.707l-7-7z"
+                    />
+                  </svg>
+                }
+                @case ('recipes') {
+                  <svg class="navbar__icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path
+                      fill-rule="evenodd"
+                      d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                }
+                @case ('kitchen') {
+                  <svg class="navbar__icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path
+                      fill-rule="evenodd"
+                      d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                }
+                @case ('admin') {
+                  <svg class="navbar__icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path
+                      d="M2 10a8 8 0 1116 0 8 8 0 01-16 0zm8-5a1 1 0 00-1 1v3.586L6.707 11.88a1 1 0 101.414 1.414L10.5 10.914V6a1 1 0 00-1-1z"
+                    />
+                  </svg>
+                }
+              }
+              {{ item.label }}
+            </a>
+          </li>
+        }
+      </ul>
+
+      <div class="navbar__auth">
+        @if (loggedIn()) {
+          <div class="navbar__user" [title]="userName()">
+            <span class="navbar__avatar" aria-hidden="true">{{ userInitial() }}</span>
+            <span class="navbar__user-name">{{ userName() }}</span>
+          </div>
+          <button type="button" class="navbar__icon-btn navbar__icon-btn--logout" (click)="logout()" aria-label="Logout">
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path
+                fill-rule="evenodd"
+                d="M3 4a1 1 0 011-1h6a1 1 0 110 2H5v10h5a1 1 0 110 2H4a1 1 0 01-1-1V4zm10.293 4.293a1 1 0 011.414 0L17 10.586l-2.293 2.293a1 1 0 01-1.414-1.414L13.586 11H9a1 1 0 110-2h4.586l-1.293-1.293a1 1 0 010-1.414z"
+                clip-rule="evenodd"
+              />
+            </svg>
+            <span>Logout</span>
+          </button>
+        } @else {
+          <a routerLink="/register" routerLinkActive="navbar__text-link--active" class="navbar__text-link" (click)="closeMenu()">
+            Register
+          </a>
+          <a
+            routerLink="/login"
+            routerLinkActive="navbar__icon-btn--active"
+            class="navbar__icon-btn navbar__icon-btn--login"
+            (click)="closeMenu()"
+          >
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path
+                fill-rule="evenodd"
+                d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
+                clip-rule="evenodd"
+              />
+            </svg>
+            <span>Login</span>
+          </a>
+        }
+      </div>
+    </nav>
+  </div>
+</header>

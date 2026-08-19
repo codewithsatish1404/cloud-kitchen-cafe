@@ -1,0 +1,166 @@
+<div class="detail page-enter">
+  <div class="container">
+    <nav class="crumb" aria-label="Breadcrumb">
+      <a routerLink="/home">Home</a>
+      <span aria-hidden="true">/</span>
+      <a routerLink="/recipes">Recipes</a>
+      @if (recipe(); as item) {
+        <span aria-hidden="true">/</span>
+        <span>{{ item.name }}</span>
+      }
+    </nav>
+    <a routerLink="/recipes" class="detail__back">← Back to Recipes</a>
+
+    @if (loading()) {
+      <div class="detail__status" aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        <p>Loading recipe...</p>
+      </div>
+    } @else if (notFound()) {
+      <div class="detail__status">
+        <h1>Recipe not found</h1>
+        <p>This recipe ID is missing from the kitchen playbook.</p>
+        <a routerLink="/recipes" class="btn btn-primary">Back to Recipes</a>
+      </div>
+    } @else if (error()) {
+      <div class="detail__status">
+        <p>{{ error() }}</p>
+        <a routerLink="/recipes" class="btn btn-outline">Back to Recipes</a>
+      </div>
+    } @else if (recipe(); as item) {
+      <article class="detail__hero">
+        <div class="detail__media">
+          @if (!imageFailed) {
+            <img
+              [src]="item.imageUrl"
+              [alt]="item.name"
+              loading="eager"
+              decoding="async"
+              referrerpolicy="no-referrer"
+              (error)="onImageError()"
+            />
+          } @else {
+            <div class="detail__fallback" aria-hidden="true">☕</div>
+          }
+        </div>
+
+        <div class="detail__info">
+          <div class="detail__tags">
+            <span class="pill">{{ formatCategory(item.category) }}</span>
+            <span class="pill" [class.pill--veg]="item.isVeg" [class.pill--nonveg]="!item.isVeg">
+              {{ item.isVeg ? 'Veg' : 'Non-veg' }}
+            </span>
+            <span class="pill pill--price">{{ formatPrice(item.price) }}</span>
+          </div>
+          <h1>{{ item.name }}</h1>
+          <p class="detail__desc">{{ item.description }}</p>
+          <ul class="detail__times">
+            <li><strong>Prep</strong> {{ item.prepTime || '—' }}</li>
+            <li><strong>Cook</strong> {{ item.cookTime || '—' }}</li>
+            <li><strong>Serving</strong> {{ item.serving }}</li>
+          </ul>
+
+          @if (item.ingredients.length) {
+            <div class="info-block">
+              <h2>Ingredients</h2>
+              <ul class="detail__list">
+                @for (ingredient of item.ingredients; track ingredient) {
+                  <li>{{ ingredient }}</li>
+                }
+              </ul>
+            </div>
+          }
+
+          @if (item.preparation.length) {
+            <div class="info-block">
+              <h2>Preparation</h2>
+              <ol class="detail__list">
+                @for (step of item.preparation; track step) {
+                  <li>{{ step }}</li>
+                }
+              </ol>
+            </div>
+          }
+        </div>
+      </article>
+
+      @if (hasBuildSection(item)) {
+        <section class="build">
+          <div class="build__grid">
+            <div class="build__col">
+              <h2>How we assemble</h2>
+              @if (item.assemblyWorkflow.length) {
+                <ol class="steps">
+                  @for (step of item.assemblyWorkflow; track step.title; let i = $index) {
+                    <li>
+                      <span class="steps__num">{{ i + 1 }}</span>
+                      <span>{{ step.detail }}</span>
+                    </li>
+                  }
+                </ol>
+              } @else {
+                <p class="muted">No separate assembly order for this item. Follow preparation above.</p>
+              }
+            </div>
+
+            <div class="build__col">
+              <h2>Sauce & filling</h2>
+              @if (item.sauceProcess; as sauce) {
+                <article class="process-card">
+                  <p class="process-card__label">Sauce option</p>
+                  <h3>{{ sauce.name }}</h3>
+                  @if (sauce.details.length) {
+                    <ul>
+                      @for (line of sauce.details; track line) {
+                        <li>{{ line }}</li>
+                      }
+                    </ul>
+                  }
+                </article>
+              }
+
+              @if (item.fillingProcess; as filling) {
+                <article class="process-card">
+                  <p class="process-card__label">Filling / patty</p>
+                  <h3>{{ filling.name }}</h3>
+                  @if (filling.details.length) {
+                    <ul>
+                      @for (line of filling.details; track line) {
+                        <li>{{ line }}</li>
+                      }
+                    </ul>
+                  }
+                </article>
+              }
+
+              @if (!item.sauceProcess && !item.fillingProcess) {
+                <p class="muted">No sauce or filling process is stored for this recipe.</p>
+              }
+            </div>
+          </div>
+
+          @if (item.note || item.tips.length) {
+            <div class="note-card">
+              <h2>Tips / notes</h2>
+              @if (item.note) {
+                <p class="note-card__main">{{ item.note }}</p>
+              }
+              @if (item.tips.length) {
+                <ul>
+                  @for (tip of item.tips; track tip) {
+                    <li>{{ tip }}</li>
+                  }
+                </ul>
+              }
+            </div>
+          }
+        </section>
+      } @else if (item.note) {
+        <div class="note-card">
+          <h2>Tips / notes</h2>
+          <p class="note-card__main">{{ item.note }}</p>
+        </div>
+      }
+    }
+  </div>
+</div>

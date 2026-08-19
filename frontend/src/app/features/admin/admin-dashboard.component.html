@@ -1,0 +1,212 @@
+@if (error()) {
+  <p class="admin-msg admin-msg--err">{{ error() }}</p>
+}
+@if (message()) {
+  <p class="admin-msg admin-msg--ok">{{ message() }}</p>
+}
+
+<div class="dash-toolbar">
+  <div class="period-row">
+    @for (item of ranges; track item.id) {
+      <button type="button" [class.active]="period() === item.id" (click)="setPeriod(item.id)">{{ item.label }}</button>
+    }
+  </div>
+  <button type="button" class="btn btn-outline" (click)="openReset()">Reset all analytics</button>
+</div>
+
+@if (period() === 'custom') {
+  <div class="calendar-row">
+    <label>
+      From
+      <input type="date" [ngModel]="from()" (ngModelChange)="from.set($event)" />
+    </label>
+    <label>
+      To
+      <input type="date" [ngModel]="to()" (ngModelChange)="to.set($event)" />
+    </label>
+    <button type="button" class="btn btn-primary" (click)="applyCustom()">Apply dates</button>
+  </div>
+}
+
+@if (data(); as stats) {
+  <section class="stat-grid stat-grid--six">
+    <article class="stat-card">
+      <strong>{{ formatPrice(stats.totalRevenue) }}</strong>
+      <span>Total sales / revenue</span>
+    </article>
+    <article class="stat-card">
+      <strong>{{ stats.orderCount }}</strong>
+      <span>Number of orders</span>
+    </article>
+    <article class="stat-card">
+      <strong>{{ stats.totalItemsSold }}</strong>
+      <span>Total items sold</span>
+    </article>
+    <article class="stat-card">
+      <strong>{{ formatPrice(stats.aov) }}</strong>
+      <span>Average order value</span>
+    </article>
+    <article class="stat-card">
+      <strong>{{ stats.recipeCount }}</strong>
+      <span>Total recipes</span>
+    </article>
+    <article class="stat-card">
+      <strong>{{ stats.customerCount }}</strong>
+      <span>Total customers</span>
+    </article>
+  </section>
+
+  <section class="chart">
+    <h2>Sales analytics</h2>
+    <p class="muted">Sales over time</p>
+    @if (!hasSales(stats)) {
+      <p class="muted">No verified sales in this range yet.</p>
+    } @else {
+      <div class="trend-wrap cafe-scroll">
+        <svg class="trend-svg" [attr.viewBox]="'0 0 ' + salesChart().width + ' ' + salesChart().height" role="img" aria-label="Sales over time">
+          <defs>
+            <linearGradient id="salesFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#c9952c" stop-opacity="0.35" />
+              <stop offset="100%" stop-color="#6f4e37" stop-opacity="0.04" />
+            </linearGradient>
+          </defs>
+          <path [attr.d]="salesChart().area" fill="url(#salesFill)" />
+          <polyline [attr.points]="salesChart().line" fill="none" stroke="#6f4e37" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          @for (point of salesChart().points; track point.label) {
+            <circle [attr.cx]="point.x" [attr.cy]="point.y" r="4" fill="#c9952c" stroke="#fff" stroke-width="1.5">
+              <title>{{ point.label }} · {{ formatPrice(point.revenue) }} · {{ point.orders }} orders</title>
+            </circle>
+            <text [attr.x]="point.x" [attr.y]="salesChart().height - 8" text-anchor="middle">{{ point.label }}</text>
+          }
+        </svg>
+      </div>
+    }
+  </section>
+
+  <div class="dash-split">
+    <section class="chart">
+      <h2>Top-selling recipes</h2>
+      @if (!stats.topRecipes.length) {
+        <p class="muted">Top recipes appear after sales are verified.</p>
+      } @else {
+        <ol class="rank-list">
+          @for (item of stats.topRecipes; track item.id; let i = $index) {
+            <li>
+              <span class="rank">{{ i + 1 }}</span>
+              <img [src]="item.imageUrl" [alt]="item.name" loading="lazy" decoding="async" />
+              <div class="grow">
+                <strong>{{ item.name }}</strong>
+                <small>{{ formatQtyPrice(item.itemsSold, item.unitPrice) }} · {{ item.orders }} orders · {{ formatPrice(item.revenue) }} · {{ item.percent }}% of orders</small>
+              </div>
+            </li>
+          }
+        </ol>
+      }
+    </section>
+
+    <section class="chart">
+      <h2>Category performance</h2>
+      @if (!stats.categoryPerformance.length) {
+        <p class="muted">No category sales in this range.</p>
+      } @else {
+        <div class="donut-row">
+          <svg viewBox="0 0 120 120" class="donut" aria-hidden="true">
+            <circle cx="60" cy="60" r="42" fill="none" stroke="#f5f0eb" stroke-width="16" />
+            @for (slice of donut(); track slice.category) {
+              <circle
+                cx="60"
+                cy="60"
+                r="42"
+                fill="none"
+                [attr.stroke]="slice.color"
+                stroke-width="16"
+                [attr.stroke-dasharray]="slice.dasharray"
+                [attr.stroke-dashoffset]="slice.dashoffset"
+                transform="rotate(-90 60 60)"
+              />
+            }
+          </svg>
+          <ul class="cat-perf">
+            @for (slice of donut(); track slice.category) {
+              <li>
+                <i [style.background]="slice.color"></i>
+                <div class="grow">
+                  <strong>{{ formatCategory(slice.category) }}</strong>
+                  <small>{{ formatPrice(slice.revenue) }} · {{ slice.percent }}%</small>
+                </div>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </section>
+  </div>
+
+  <section class="chart">
+    <h2>Peak ordering time</h2>
+    @if (!stats.peakHours.some((row) => row.orders > 0)) {
+      <p class="muted">Peak hours appear after verified orders.</p>
+    } @else {
+      <ul class="peak-list cafe-scroll">
+        @for (row of stats.peakHours; track row.hour) {
+          @if (showPeak(row)) {
+            <li>
+              <span class="peak-label">{{ row.label }}</span>
+              <span class="peak-track">
+                <span class="peak-fill" [style.width.%]="(row.orders / peakMax()) * 100"></span>
+              </span>
+              <span class="peak-count">{{ row.orders }}</span>
+            </li>
+          }
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="chart">
+    <h2>Items sold by category</h2>
+    @if (!stats.verifiedSales.length) {
+      <p class="muted">Verified item sales will show here.</p>
+    } @else {
+      <ul class="recipe-admin-list category-scroll cafe-scroll">
+        @for (sale of stats.verifiedSales; track sale.id) {
+          <li class="sale-detail">
+            <div class="grow">
+              <strong>{{ formatCategory(sale.category) }} · {{ sale.recipeName }}</strong>
+              <small>
+                {{ formatQtyPrice(sale.quantity, sale.unitPrice) }}
+                · {{ formatPrice(sale.revenue) }}
+                · {{ formatWhen(sale.verifiedAt) }}
+                · Assigned by: {{ sale.submittedByName }}
+              </small>
+            </div>
+            <span class="verified-tag">Verified</span>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+}
+
+@if (resetOpen()) {
+  <div class="modal-back">
+    <div class="modal" role="dialog" aria-labelledby="reset-title">
+      <h2 id="reset-title">Reset all analytics?</h2>
+      <p class="muted">This deletes all sales records and starts totals from zero. Recipes and workers are not removed. Confirm with your admin email and password.</p>
+      <label class="reset-field">
+        Email / username
+        <input type="text" [ngModel]="resetEmail()" (ngModelChange)="resetEmail.set($event)" autocomplete="username" />
+      </label>
+      <label class="reset-field">
+        Password
+        <input type="password" [ngModel]="resetPassword()" (ngModelChange)="resetPassword.set($event)" autocomplete="current-password" />
+      </label>
+      <div class="row-actions" style="margin-top:1rem">
+        <button type="button" class="btn btn-outline" (click)="closeReset()" [disabled]="resetSaving()">Cancel</button>
+        <button type="button" class="btn btn-primary" (click)="confirmReset()" [disabled]="resetSaving()">
+          {{ resetSaving() ? 'Resetting…' : 'Reset analytics' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

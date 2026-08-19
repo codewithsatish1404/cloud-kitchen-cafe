@@ -1,0 +1,33 @@
+<h2>Sale verify</h2>
+<p class="admin-lead">Confirm kitchen usage before it counts toward analytics.</p>
+
+@if (message()) {
+  <p class="admin-msg admin-msg--ok">{{ message() }}</p>
+}
+@if (error()) {
+  <p class="admin-msg admin-msg--err">{{ error() }}</p>
+}
+
+@if (!sales().length) {
+  <p class="muted">No pending sales.</p>
+} @else {
+  <ul class="sale-list">
+    @for (sale of sales(); track sale.id) {
+      <li>
+        <img [src]="sale.imageUrl" [alt]="sale.recipeName" loading="lazy" decoding="async" />
+        <div class="grow">
+          <strong>{{ sale.recipeName }}</strong>
+          <small>
+            {{ sale.type === 'REMOVE' ? 'Remove' : 'Add' }} · {{ sale.quantity }} × {{ sale.size }}
+            · {{ formatCategory(sale.category) }} · {{ formatPrice(sale.revenue) }}
+            · {{ sale.submittedByName || 'Staff' }}
+          </small>
+        </div>
+        <div class="row-actions">
+          <button type="button" class="btn btn-primary" (click)="review(sale.id, 'verify')">Verify</button>
+          <button type="button" class="btn btn-outline" (click)="review(sale.id, 'reject')">Reject</button>
+        </div>
+      </li>
+    }
+  </ul>
+}

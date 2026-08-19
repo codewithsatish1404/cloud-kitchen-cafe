@@ -1,0 +1,71 @@
+<article class="recipe-card">
+  <div class="recipe-card__media">
+    @if (!imageFailed()) {
+      <img
+        [src]="recipe().imageUrl"
+        [alt]="recipe().name"
+        loading="lazy"
+        decoding="async"
+        referrerpolicy="no-referrer"
+        (error)="onImageError()"
+      />
+    } @else {
+      <div class="recipe-card__fallback" aria-hidden="true">☕</div>
+    }
+    <span class="recipe-card__diet" [class.recipe-card__diet--veg]="recipe().isVeg">
+      {{ recipe().isVeg ? 'Veg' : 'Non-veg' }}
+    </span>
+  </div>
+
+  <div class="recipe-card__body">
+    <div class="recipe-card__meta">
+      <span class="recipe-card__category">{{ formatCategory(recipe().category) }}</span>
+      <span class="recipe-card__price">{{ formatPrice(recipe().price) }}</span>
+    </div>
+    <h3 class="recipe-card__name">{{ recipe().name }}</h3>
+    <p class="recipe-card__desc">{{ recipe().description || 'Standard café recipe.' }}</p>
+    <ul class="recipe-card__times">
+      <li>Prep {{ recipe().prepTime || '—' }}</li>
+      <li>Cook {{ recipe().cookTime || '—' }}</li>
+    </ul>
+    <div class="recipe-card__actions">
+      <a class="btn btn-primary" [routerLink]="['/recipes', recipe().id]">View recipe</a>
+      <button type="button" class="btn btn-outline" (click)="openPanel()">Add recipe</button>
+    </div>
+  </div>
+
+  @if (panelOpen()) {
+    <div class="qty-panel" role="dialog" aria-label="Confirm recipe sale">
+      <p class="qty-panel__title">Confirm quantity</p>
+      @if (recipe().hasLargePrice) {
+        <div class="qty-panel__sizes">
+          <button type="button" [class.active]="size() === 'regular'" (click)="size.set('regular')">
+            Regular {{ formatPrice(recipe().prices?.regular ?? recipe().price) }}
+          </button>
+          <button type="button" [class.active]="size() === 'large'" (click)="size.set('large')">
+            Large {{ formatPrice(recipe().prices?.large ?? null) }}
+          </button>
+        </div>
+      }
+      <div class="qty-panel__stepper">
+        <span>Quantity</span>
+        <div>
+          <button type="button" (click)="bump(-1)" [disabled]="quantity() <= 1 || saving()">−</button>
+          <strong>{{ quantity() }}</strong>
+          <button type="button" (click)="bump(1)" [disabled]="saving()">+</button>
+        </div>
+      </div>
+      <p class="qty-panel__total">Total {{ formatPrice((unitPrice() ?? 0) * quantity()) }}</p>
+      @if (notice()) {
+        <p class="qty-panel__notice">{{ notice() }}</p>
+      }
+      <div class="qty-panel__actions">
+        <button type="button" class="btn btn-primary" (click)="confirm('add')" [disabled]="saving()">
+          {{ saving() ? 'Saving…' : 'Confirm' }}
+        </button>
+        <button type="button" class="btn btn-outline" (click)="confirm('remove')" [disabled]="saving()">Remove</button>
+        <button type="button" class="btn btn-outline" (click)="closePanel()" [disabled]="saving()">Cancel</button>
+      </div>
+    </div>
+  }
+</article>

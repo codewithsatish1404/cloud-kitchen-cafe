@@ -1,0 +1,196 @@
+<div class="recipes page-enter">
+  <header class="recipes__header">
+    <div class="container">
+      <p class="recipes__eyebrow">Kitchen playbook</p>
+      <h1>All recipes</h1>
+      <p class="recipes__intro">
+        Standardized café recipes for every station. Search, filter, and scroll through the full menu.
+      </p>
+
+      <div class="recipes__search-row">
+        <label class="recipes__search">
+          <span class="visually-hidden">Search recipes</span>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path
+              fill-rule="evenodd"
+              d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
+              clip-rule="evenodd"
+            />
+          </svg>
+          <input
+            type="search"
+            [formControl]="searchControl"
+            placeholder="Type 3 letters to find a recipe..."
+            autocomplete="off"
+            maxlength="80"
+          />
+        </label>
+
+        <button
+          type="button"
+          class="filter-btn"
+          [class.filter-btn--active]="panelOpen() || activeFilterCount() > 0"
+          [attr.aria-expanded]="panelOpen()"
+          aria-controls="recipe-filters"
+          (click)="togglePanel()"
+        >
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path
+              fill-rule="evenodd"
+              d="M3 3a1 1 0 011-1h12a1 1 0 01.8 1.6L12 10.333V16a1 1 0 01-1.447.894l-2-1A1 1 0 018 15v-4.667L3.2 3.6A1 1 0 013 3z"
+              clip-rule="evenodd"
+            />
+          </svg>
+          <span>Filters</span>
+          @if (activeFilterCount() > 0) {
+            <span class="filter-btn__badge">{{ activeFilterCount() }}</span>
+          }
+        </button>
+      </div>
+    </div>
+  </header>
+
+  @if (panelOpen()) {
+    <div class="filter-backdrop" (click)="closePanel()"></div>
+    <div class="filter-panel" id="recipe-filters" role="dialog" aria-label="Recipe filters">
+      <div class="container">
+        <div class="filter-panel__card">
+          <div class="filter-panel__head">
+            <h2>Filter recipes</h2>
+            <button type="button" class="filter-panel__close" (click)="closePanel()" aria-label="Close filters">
+              ×
+            </button>
+          </div>
+
+          <section class="filter-group">
+            <h3>Diet</h3>
+            <div class="filter-options">
+              <button type="button" class="capsule" [class.capsule--active]="draft().diet === 'all'" (click)="setDraft('diet', 'all')">Any</button>
+              <button type="button" class="capsule" [class.capsule--active]="draft().diet === 'veg'" (click)="setDraft('diet', 'veg')">Veg</button>
+              <button type="button" class="capsule" [class.capsule--active]="draft().diet === 'non-veg'" (click)="setDraft('diet', 'non-veg')">Non-veg</button>
+            </div>
+          </section>
+
+          <section class="filter-group">
+            <h3>Price</h3>
+            <div class="filter-options">
+              <button type="button" class="capsule" [class.capsule--active]="draft().price === 'all'" (click)="setDraft('price', 'all')">Any</button>
+              <button type="button" class="capsule" [class.capsule--active]="draft().price === 'under-100'" (click)="setDraft('price', 'under-100')">Under ₹100</button>
+              <button type="button" class="capsule" [class.capsule--active]="draft().price === '100-200'" (click)="setDraft('price', '100-200')">₹100–200</button>
+              <button type="button" class="capsule" [class.capsule--active]="draft().price === '200-300'" (click)="setDraft('price', '200-300')">₹201–300</button>
+              <button type="button" class="capsule" [class.capsule--active]="draft().price === '300-plus'" (click)="setDraft('price', '300-plus')">₹301+</button>
+            </div>
+          </section>
+
+          <section class="filter-group">
+            <h3>Name</h3>
+            <div class="filter-options">
+              <button type="button" class="capsule" [class.capsule--active]="draft().sort === 'name_asc'" (click)="setDraft('sort', 'name_asc')">A to Z</button>
+              <button type="button" class="capsule" [class.capsule--active]="draft().sort === 'name_desc'" (click)="setDraft('sort', 'name_desc')">Z to A</button>
+            </div>
+          </section>
+
+          <section class="filter-group">
+            <h3>Date added</h3>
+            <div class="filter-options">
+              <button type="button" class="capsule" [class.capsule--active]="draft().date === 'all'" (click)="setDraft('date', 'all')">Any time</button>
+              <button type="button" class="capsule" [class.capsule--active]="draft().date === '7d'" (click)="setDraft('date', '7d')">Last 7 days</button>
+              <button type="button" class="capsule" [class.capsule--active]="draft().date === '30d'" (click)="setDraft('date', '30d')">Last 30 days</button>
+              <button type="button" class="capsule" [class.capsule--active]="draft().date === 'year'" (click)="setDraft('date', 'year')">This year</button>
+              <button type="button" class="capsule" [class.capsule--active]="draft().sort === 'date_newest'" (click)="setDraft('sort', 'date_newest')">Newest</button>
+              <button type="button" class="capsule" [class.capsule--active]="draft().sort === 'date_oldest'" (click)="setDraft('sort', 'date_oldest')">Oldest</button>
+            </div>
+          </section>
+
+          <section class="filter-group">
+            <h3>Also sort by</h3>
+            <div class="filter-options">
+              <button type="button" class="capsule" [class.capsule--active]="draft().sort === 'price_asc'" (click)="setDraft('sort', 'price_asc')">Price: low to high</button>
+              <button type="button" class="capsule" [class.capsule--active]="draft().sort === 'price_desc'" (click)="setDraft('sort', 'price_desc')">Price: high to low</button>
+            </div>
+          </section>
+
+          <div class="filter-panel__actions">
+            <button type="button" class="btn btn-outline" (click)="clearFilters()">Clear</button>
+            <button type="button" class="btn btn-primary" (click)="applyFilters()">Show recipes</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <div class="recipes__toolbar">
+    <div class="container">
+      <div class="recipes__cats" role="tablist" aria-label="Recipe categories">
+        <button
+          type="button"
+          role="tab"
+          class="capsule"
+          [class.capsule--active]="selectedCategory() === 'all'"
+          [attr.aria-selected]="selectedCategory() === 'all'"
+          (click)="selectCategory('all')"
+        >
+          All
+        </button>
+        @for (category of categories(); track category.value) {
+          <button
+            type="button"
+            role="tab"
+            class="capsule"
+            [class.capsule--active]="selectedCategory() === category.value"
+            [attr.aria-selected]="selectedCategory() === category.value"
+            (click)="selectCategory(category.value)"
+          >
+            {{ formatCategory(category.value) }}
+            <span class="capsule__count">{{ category.count }}</span>
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <section class="recipes__grid-wrap">
+    <div class="container">
+      @if (error()) {
+        <div class="recipes__status">
+          <p>Unable to load recipes.</p>
+          <button type="button" class="btn btn-primary" (click)="retry()">Try Again</button>
+        </div>
+      } @else if (loading() && recipes().length === 0) {
+        <div class="recipes__grid" aria-busy="true" aria-label="Loading recipes">
+          @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+            <article class="skeleton-card">
+              <div class="skeleton-card__media"></div>
+              <div class="skeleton-card__line"></div>
+              <div class="skeleton-card__line skeleton-card__line--short"></div>
+            </article>
+          }
+        </div>
+      } @else if (recipes().length === 0) {
+        <div class="recipes__status">
+          <p>No recipes found</p>
+          <div class="recipes__empty-actions">
+            <button type="button" class="btn btn-outline" (click)="clearSearch()">Clear search</button>
+            <button type="button" class="btn btn-outline" (click)="resetCategory()">Reset category</button>
+          </div>
+        </div>
+      } @else {
+        <p class="recipes__count">{{ total() }} recipe{{ total() === 1 ? '' : 's' }}</p>
+        <div class="recipes__grid">
+          @for (recipe of recipes(); track recipe.id) {
+            <app-recipe-card [recipe]="recipe" />
+          }
+        </div>
+      }
+
+      <div #sentinel class="recipes__sentinel" aria-hidden="true"></div>
+
+      @if (loadingMore()) {
+        <div class="recipes__more" aria-live="polite">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Loading more recipes...</span>
+        </div>
+      }
+    </div>
+  </section>
+</div>

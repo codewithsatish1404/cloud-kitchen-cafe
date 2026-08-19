@@ -1,0 +1,158 @@
+<div class="setup page-enter">
+  <div class="container">
+    <p class="setup__eyebrow">Internal operations</p>
+    <h1>Kitchen setup</h1>
+    <p class="setup__intro">
+      Station SOPs from CafeRecipes methods, plus daily café standards for prep, cleaning, and storage.
+    </p>
+
+    <div class="setup__layout">
+      <nav class="setup__nav" aria-label="Kitchen setup sections">
+        @for (item of cards(); track item.id) {
+          <button
+            type="button"
+            class="setup__nav-btn"
+            [class.setup__nav-btn--active]="isOpen(item.id)"
+            (click)="toggleSection(item.id)"
+          >
+            {{ item.title }}
+          </button>
+        }
+      </nav>
+
+      <div class="setup__panel">
+        @if (openSection() === 'daily' || openSection() === 'weekly' || openSection() === 'monthly') {
+          <h2>{{ cards().find((item) => item.id === openSection())?.title }}</h2>
+          <ul class="check-list">
+            @for (item of checklistFor(openSection()); track item.id) {
+              <li>
+                <label>
+                  <input type="checkbox" [checked]="isChecked(item.id)" (change)="toggleCheck(item.id)" />
+                  <span>
+                    <strong>{{ item.label }}</strong>
+                    @if (item.detail) {
+                      <small>{{ item.detail }}</small>
+                    }
+                  </span>
+                </label>
+              </li>
+            }
+          </ul>
+        }
+
+        @if (openSection() === 'fillings') {
+          <h2>Fillings</h2>
+          <p class="setup__lead">Each filling type and how it is made, grouped by station from the methods collection.</p>
+          @for (station of fillingStations(); track station.category) {
+            <section class="station-block">
+              <h3>{{ formatCategory(station.category) }}</h3>
+              <div class="setup-grid">
+                @for (option of station.fillings; track option.name) {
+                  <article class="process-card">
+                    <p class="process-card__label">Filling type</p>
+                    <h4>{{ option.name }}</h4>
+                    @if (option.ingredients?.length) {
+                      <p class="process-card__sub">Ingredients</p>
+                      <ul>
+                        @for (line of option.ingredients; track line) {
+                          <li>{{ line }}</li>
+                        }
+                      </ul>
+                    }
+                    @if (makingLines(option).length) {
+                      <p class="process-card__sub">Making</p>
+                      <ul>
+                        @for (line of makingLines(option); track line) {
+                          <li>{{ line }}</li>
+                        }
+                      </ul>
+                    }
+                  </article>
+                }
+              </div>
+            </section>
+          }
+        }
+
+        @if (openSection() === 'sauces') {
+          <h2>Sauces</h2>
+          <p class="setup__lead">Each sauce type and how it is made, grouped by station from the methods collection.</p>
+          @for (station of sauceStations(); track station.category) {
+            <section class="station-block">
+              <h3>{{ formatCategory(station.category) }}</h3>
+              <div class="setup-grid">
+                @for (option of station.sauces; track option.name) {
+                  <article class="process-card">
+                    <p class="process-card__label">Sauce type</p>
+                    <h4>{{ option.name }}</h4>
+                    @if (option.ingredients?.length) {
+                      <p class="process-card__sub">Ingredients</p>
+                      <ul>
+                        @for (line of option.ingredients; track line) {
+                          <li>{{ line }}</li>
+                        }
+                      </ul>
+                    }
+                    @if (makingLines(option).length) {
+                      <p class="process-card__sub">Making</p>
+                      <ul>
+                        @for (line of makingLines(option); track line) {
+                          <li>{{ line }}</li>
+                        }
+                      </ul>
+                    }
+                  </article>
+                }
+              </div>
+            </section>
+          }
+        }
+
+        @if (openSection() === 'assembly') {
+          <h2>Assembly workflow</h2>
+          <p class="setup__lead">How each category is assembled on the line, in order.</p>
+          <div class="setup-grid setup-grid--wide">
+            @for (station of assemblyStations(); track station.category) {
+              <article class="process-card">
+                <p class="process-card__label">Category</p>
+                <h4>{{ formatCategory(station.category) }}</h4>
+                <ol class="steps">
+                  @for (step of station.assembly; track step.title; let i = $index) {
+                    <li>
+                      <span class="steps__num">{{ i + 1 }}</span>
+                      <span>{{ step.detail }}</span>
+                    </li>
+                  }
+                </ol>
+                @if (station.notes.length) {
+                  <p class="process-card__sub">Station tips</p>
+                  <ul>
+                    @for (note of station.notes; track note) {
+                      <li>{{ note }}</li>
+                    }
+                  </ul>
+                }
+              </article>
+            }
+          </div>
+        }
+
+        @if (infoFor(openSection()).length) {
+          <h2>{{ cards().find((item) => item.id === openSection())?.title }}</h2>
+          <div class="setup-grid">
+            @for (card of infoFor(openSection()); track card.title) {
+              <article class="setup-card">
+                <h3>{{ card.title }}</h3>
+                <ul>
+                  @for (point of card.points; track point) {
+                    <li>{{ point }}</li>
+                  }
+                </ul>
+              </article>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>

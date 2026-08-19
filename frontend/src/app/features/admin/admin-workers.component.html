@@ -1,0 +1,50 @@
+<h2>Worker management</h2>
+@if (error()) {
+  <p class="admin-msg admin-msg--err">{{ error() }}</p>
+}
+
+<h2>Pending approval</h2>
+@if (!pending().length) {
+  <p class="muted">No pending workers.</p>
+}
+<ul class="worker-list">
+  @for (worker of pending(); track worker.id) {
+    <li>
+      <div class="grow">
+        <strong>{{ worker.name }}</strong>
+        <small>{{ worker.email }}</small>
+      </div>
+      <div class="row-actions">
+        <button type="button" class="btn btn-primary" (click)="update(worker.id, 'approve')">Approve</button>
+        <button type="button" class="btn btn-outline" (click)="update(worker.id, 'reject')">Reject</button>
+      </div>
+    </li>
+  }
+</ul>
+
+<h2>Active workers</h2>
+<ul class="worker-list">
+  @for (worker of active(); track worker.id) {
+    <li>
+      <div class="grow">
+        <strong>{{ worker.name }}</strong>
+        <small>{{ worker.email }}</small>
+      </div>
+      <button type="button" class="btn btn-outline" (click)="update(worker.id, 'deactivate')">Deactivate</button>
+    </li>
+  }
+</ul>
+
+@if (other().length) {
+  <h2>Inactive</h2>
+  <ul class="worker-list">
+    @for (worker of other(); track worker.id) {
+      <li>
+        <div class="grow">
+          <strong>{{ worker.name }}</strong>
+          <small>{{ worker.email }} · {{ worker.status }}</small>
+        </div>
+      </li>
+    }
+  </ul>
+}

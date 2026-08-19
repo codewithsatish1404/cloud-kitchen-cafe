@@ -1,0 +1,291 @@
+<div class="home">
+  <section class="hero" aria-labelledby="hero-heading">
+    <div class="hero__glow" aria-hidden="true"></div>
+    <div class="hero__steam" aria-hidden="true">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+    <div class="hero__inner container">
+      <div class="hero__content reveal reveal--in">
+        <p class="hero__eyebrow">Cloud Kitchen Café</p>
+        <h1 id="hero-heading" class="hero__title">A warm house playbook for every shift.</h1>
+        <p class="hero__text">
+          Recipes, stations, and service rhythm live in one café board — enough to know the floor,
+          without opening the full kitchen notes.
+        </p>
+        <div class="hero__actions">
+          <a routerLink="/recipes" class="btn btn-primary">{{ loggedIn() ? 'Open recipes' : 'Explore recipes' }}</a>
+          <a routerLink="/kitchen-setup" class="btn btn-outline">Kitchen setup</a>
+        </div>
+      </div>
+
+      <div class="hero__stage reveal reveal--in" aria-hidden="true">
+        <div class="hero__cup">
+          <svg viewBox="0 0 280 280" fill="none">
+            <ellipse cx="140" cy="248" rx="78" ry="10" fill="#6f4e37" opacity="0.12" />
+            <path d="M78 118h124c8 0 14 7 13 15l-12 86c-2 14-14 24-28 24H105c-14 0-26-10-28-24l-12-86c-1-8 5-15 13-15z" fill="#fff" stroke="#6f4e37" stroke-width="4" />
+            <path d="M88 132h104c4 0 7 4 6 8l-4 22H86l2-22c1-4 4-8 0-8z" fill="#6f4e37" opacity="0.88" />
+            <path d="M202 132c28 4 42 28 34 52-6 18-24 28-44 26" stroke="#6f4e37" stroke-width="5" stroke-linecap="round" />
+            <path class="hero__wisp" d="M118 96c0-18 10-28 10-44" stroke="#c9952c" stroke-width="3" stroke-linecap="round" opacity="0.7" />
+            <path class="hero__wisp hero__wisp--delay" d="M140 90c4-20 0-32 8-48" stroke="#d4a574" stroke-width="3" stroke-linecap="round" opacity="0.55" />
+            <path class="hero__wisp hero__wisp--slow" d="M162 96c8-16 4-30 12-44" stroke="#8b6914" stroke-width="3" stroke-linecap="round" opacity="0.5" />
+            <circle cx="64" cy="72" r="10" fill="#c9952c" opacity="0.35" />
+            <circle cx="214" cy="86" r="7" fill="#6f4e37" opacity="0.2" />
+          </svg>
+        </div>
+        <div class="hero__float hero__float--bean">☕</div>
+        <div class="hero__float hero__float--leaf">🌿</div>
+        <div class="hero__float hero__float--star">✦</div>
+        <p class="hero__badge">House brew · open kitchen</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats section" aria-labelledby="stats-heading">
+    <div class="container">
+      <h2 id="stats-heading" class="visually-hidden">Café overview</h2>
+      @if (error()) {
+        <div class="home-status reveal">
+          <p>The café board is taking a moment.</p>
+          <button type="button" class="btn btn-primary" (click)="retry()">Try again</button>
+        </div>
+      } @else {
+        <div class="stats__grid">
+          <article class="stats__card reveal">
+            <span class="stats__mark" aria-hidden="true">▤</span>
+            <p class="stats__value">{{ loading() ? '—' : recipeCount() }}</p>
+            <p class="stats__label">Menu recipes</p>
+            <p class="stats__detail">Live count from the house board</p>
+          </article>
+          <article class="stats__card reveal">
+            <span class="stats__mark" aria-hidden="true">◎</span>
+            <p class="stats__value">{{ loading() ? '—' : stationCount() }}</p>
+            <p class="stats__label">Kitchen stations</p>
+            <p class="stats__detail">Named lines on the floor</p>
+          </article>
+          <article class="stats__card reveal">
+            <span class="stats__mark stats__mark--veg" aria-hidden="true">●</span>
+            <p class="stats__value">{{ loading() ? '—' : vegCount() }}</p>
+            <p class="stats__label">Vegetarian</p>
+            <p class="stats__detail">Plant-led plates on the menu</p>
+          </article>
+          <article class="stats__card reveal">
+            <span class="stats__mark stats__mark--nonveg" aria-hidden="true">●</span>
+            <p class="stats__value">{{ loading() ? '—' : nonVegCount() }}</p>
+            <p class="stats__label">Non-veg</p>
+            <p class="stats__detail">Grill and oven favourites</p>
+          </article>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="menu section" aria-labelledby="menu-heading">
+    <div class="container">
+      <header class="section-head">
+        <p class="section-kicker">Café menu</p>
+        <h2 id="menu-heading" class="section-title">A taste of the menu</h2>
+        <p class="section-subtitle">
+          Four quiet boards from the house — names, diet, and timing only.
+        </p>
+      </header>
+
+      @if (loading() && !boards().length) {
+        <div class="taste">
+          @for (block of [1, 2, 3, 4]; track block) {
+            <div class="taste__board">
+              <div class="taste__skel-title"></div>
+              <div class="taste__row">
+                @for (card of [1, 2, 3, 4]; track card) {
+                  <article class="menu__skel"></article>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="taste">
+          @for (board of boards(); track board.key) {
+            @if (board.items.length) {
+              <section class="taste__board" [attr.data-tone]="board.tone" [attr.aria-labelledby]="board.key + '-heading'">
+                <header class="taste__head">
+                  <p class="section-kicker">{{ board.kicker }}</p>
+                  <h3 [id]="board.key + '-heading'">{{ board.title }}</h3>
+                  <p>{{ board.intro }}</p>
+                </header>
+                <div class="taste__row cafe-scroll">
+                  @for (item of board.items; track item.id; let i = $index) {
+                    <article class="taste__card" [style.animation-delay]="i * 60 + 'ms'">
+                      <div class="taste__media">
+                        @if (!failedImages()[item.id]) {
+                          <img
+                            [src]="item.imageUrl"
+                            [alt]="item.name"
+                            loading="lazy"
+                            decoding="async"
+                            (error)="onImageError(item.id)"
+                          />
+                        } @else {
+                          <div class="taste__fallback" aria-hidden="true">{{ stationGlyph(item.category) }}</div>
+                        }
+                        <span class="taste__ribbon">{{ board.kicker }}</span>
+                        <span class="menu__diet" [class.menu__diet--veg]="item.isVeg">
+                          {{ item.isVeg ? 'Veg' : 'Non-veg' }}
+                        </span>
+                      </div>
+                      <div class="taste__body">
+                        <p class="menu__cat">{{ formatCategory(item.category) }}</p>
+                        <h4>{{ item.name }}</h4>
+                        <p>{{ item.description || 'A house favourite, made to café standard.' }}</p>
+                        <ul>
+                          <li>Prep {{ item.prepTime || '—' }}</li>
+                          <li>Cook {{ item.cookTime || '—' }}</li>
+                        </ul>
+                      </div>
+                    </article>
+                  }
+                </div>
+              </section>
+            }
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="workflow section" aria-labelledby="workflow-heading">
+    <div class="container">
+      <header class="section-head reveal">
+        <p class="section-kicker">Service rhythm</p>
+        <h2 id="workflow-heading" class="section-title">Kitchen workflow</h2>
+        <p class="section-subtitle">
+          Prepare → Cook → Assemble → Serve — the same cadence every station follows.
+        </p>
+      </header>
+
+      <ol class="workflow__line">
+        @for (step of workflowSteps; track step.number; let last = $last) {
+          <li class="workflow__beat reveal" [style.--d]="step.number * 90 + 'ms'">
+            <article class="workflow__card">
+              <span class="workflow__num">{{ step.number }}</span>
+              <div class="workflow__icon" [attr.data-icon]="step.icon" aria-hidden="true">
+                @switch (step.icon) {
+                  @case ('prepare') {
+                    <svg viewBox="0 0 48 48" fill="none">
+                      <rect x="8" y="18" width="32" height="22" rx="4" stroke="currentColor" stroke-width="2.2" />
+                      <path d="M16 18V14a8 8 0 0116 0v4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+                      <path d="M18 28h12M18 33h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+                    </svg>
+                  }
+                  @case ('cook') {
+                    <svg viewBox="0 0 48 48" fill="none">
+                      <path d="M12 22h24v14a6 6 0 01-6 6H18a6 6 0 01-6-6V22z" stroke="currentColor" stroke-width="2.2" />
+                      <path d="M18 22V16m12 6V16M24 22V12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+                      <path d="M10 22h28" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+                    </svg>
+                  }
+                  @case ('assemble') {
+                    <svg viewBox="0 0 48 48" fill="none">
+                      <ellipse cx="24" cy="34" rx="14" ry="5" stroke="currentColor" stroke-width="2.2" />
+                      <path d="M10 34c0-8 6-16 14-16s14 8 14 16" stroke="currentColor" stroke-width="2.2" />
+                      <circle cx="24" cy="18" r="5" stroke="currentColor" stroke-width="2.2" />
+                    </svg>
+                  }
+                  @case ('serve') {
+                    <svg viewBox="0 0 48 48" fill="none">
+                      <path d="M10 28h28l-3 10H13L10 28z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
+                      <path d="M16 20h16l-2-8H18l-2 8z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
+                      <path d="M24 12V8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+                    </svg>
+                  }
+                }
+              </div>
+              <h3>{{ step.title }}</h3>
+              <p>{{ step.description }}</p>
+            </article>
+            @if (!last) {
+              <span class="workflow__dash" aria-hidden="true"></span>
+            }
+          </li>
+        }
+      </ol>
+
+      <div class="stations">
+        <header class="stations__head">
+          <div>
+            <p class="section-kicker">Café floor</p>
+            <h3>Station map</h3>
+            <p>How the kitchen is zoned today — not the recipes behind each line.</p>
+          </div>
+          <span class="stations__count">{{ stations().length || stationCount() }} stations</span>
+        </header>
+
+        @if (loading() && !stations().length) {
+          <div class="stations__grid" aria-busy="true">
+            @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+              <div class="stations__skel"></div>
+            }
+          </div>
+        } @else if (stations().length) {
+          <ul class="stations__grid">
+            @for (station of stations(); track station.category; let i = $index) {
+              <li
+                class="stations__tile"
+                [attr.data-kind]="stationKind(station.category)"
+                [style.animation-delay]="i * 45 + 'ms'"
+              >
+                <span class="stations__glyph" aria-hidden="true">{{ stationGlyph(station.category) }}</span>
+                <div class="stations__copy">
+                  <div class="stations__title-row">
+                    <h4>{{ formatCategory(station.category) }}</h4>
+                    @if (station.itemCount) {
+                      <em>{{ station.itemCount }} dishes</em>
+                    }
+                  </div>
+                  <p>{{ station.focus }}</p>
+                  <div class="stations__tags">
+                    @if (station.hasSauce) {
+                      <span>Sauce ready</span>
+                    }
+                    @if (station.hasFilling) {
+                      <span>Fillings ready</span>
+                    }
+                    @if (station.stepCount) {
+                      <span>{{ station.stepCount }} pass steps</span>
+                    }
+                    @if (!station.hasSauce && !station.hasFilling && !station.stepCount) {
+                      <span>Open station</span>
+                    }
+                  </div>
+                </div>
+              </li>
+            }
+          </ul>
+        } @else if (!loading()) {
+          <p class="muted">Stations will appear once kitchen methods are on the board.</p>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="cta section" aria-labelledby="cta-heading">
+    <div class="container">
+      <div class="cta__inner reveal">
+        <p class="cta__kicker">Ready for service</p>
+        <h2 id="cta-heading" class="cta__title">Step into the kitchen board.</h2>
+        <p class="cta__text">
+          {{
+            loggedIn()
+              ? 'Open recipes or kitchen setup when you need the full house method.'
+              : 'Sign in to read full recipes. This page stays at café-level only.'
+          }}
+        </p>
+        <div class="cta__actions">
+          <a routerLink="/recipes" class="btn btn-primary">Browse recipes</a>
+          <a routerLink="/kitchen-setup" class="btn btn-outline">Kitchen setup</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
