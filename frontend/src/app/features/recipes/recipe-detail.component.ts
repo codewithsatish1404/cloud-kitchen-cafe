@@ -5,6 +5,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, EMPTY, map, switchMap } from 'rxjs';
 import { RecipeDetail } from '../../core/models/recipe.model';
 import { RecipeService } from '../../core/services/recipe.service';
+import { resolveApiUrl } from '../../core/utils/api-url';
 import { formatCategory, formatPrice } from '../../core/utils/recipe-format';
 
 @Component({
@@ -20,6 +21,7 @@ export class RecipeDetailComponent {
 
   protected readonly formatCategory = formatCategory;
   protected readonly formatPrice = formatPrice;
+  protected readonly resolveApiUrl = resolveApiUrl;
 
   protected readonly recipe = signal<RecipeDetail | null>(null);
   protected readonly loading = signal(true);

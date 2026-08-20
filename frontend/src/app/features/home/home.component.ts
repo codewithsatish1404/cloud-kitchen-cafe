@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { HomeMenuBoard, HomeStation } from '../../core/models/home.model';
 import { AuthService } from '../../core/services/auth.service';
 import { HomeService } from '../../core/services/home.service';
+import { resolveApiUrl } from '../../core/utils/api-url';
 import { formatCategory } from '../../core/utils/recipe-format';
 
 interface WorkflowStep {
@@ -26,6 +27,7 @@ export class HomeComponent {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly formatCategory = formatCategory;
+  protected readonly resolveApiUrl = resolveApiUrl;
   protected readonly loggedIn = this.auth.isLoggedIn;
   protected readonly loading = signal(true);
   protected readonly error = signal(false);

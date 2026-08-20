@@ -32,7 +32,7 @@
         <div class="detail__media">
           @if (!imageFailed) {
             <img
-              [src]="item.imageUrl"
+              [src]="resolveApiUrl(item.imageUrl)"
               [alt]="item.name"
               loading="eager"
               decoding="async"

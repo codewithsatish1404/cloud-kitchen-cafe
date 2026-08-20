@@ -93,7 +93,7 @@
           @for (item of stats.topRecipes; track item.id; let i = $index) {
             <li>
               <span class="rank">{{ i + 1 }}</span>
-              <img [src]="item.imageUrl" [alt]="item.name" loading="lazy" decoding="async" />
+              <img [src]="resolveApiUrl(item.imageUrl)" [alt]="item.name" loading="lazy" decoding="async" />
               <div class="grow">
                 <strong>{{ item.name }}</strong>
                 <small>{{ formatQtyPrice(item.itemsSold, item.unitPrice) }} · {{ item.orders }} orders · {{ formatPrice(item.revenue) }} · {{ item.percent }}% of orders</small>

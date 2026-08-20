@@ -14,7 +14,7 @@
   <ul class="sale-list">
     @for (sale of sales(); track sale.id) {
       <li>
-        <img [src]="sale.imageUrl" [alt]="sale.recipeName" loading="lazy" decoding="async" />
+        <img [src]="resolveApiUrl(sale.imageUrl)" [alt]="sale.recipeName" loading="lazy" decoding="async" />
         <div class="grow">
           <strong>{{ sale.recipeName }}</strong>
           <small>

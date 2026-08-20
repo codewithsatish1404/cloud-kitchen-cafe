@@ -1,6 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { PendingSale } from '../../core/models/auth.model';
 import { AdminService } from '../../core/services/admin.service';
+import { resolveApiUrl } from '../../core/utils/api-url';
 import { formatCategory, formatPrice } from '../../core/utils/recipe-format';
 
 @Component({
@@ -12,6 +13,7 @@ export class SaleVerifyComponent implements OnInit {
   private readonly admin = inject(AdminService);
   protected readonly formatCategory = formatCategory;
   protected readonly formatPrice = formatPrice;
+  protected readonly resolveApiUrl = resolveApiUrl;
   protected readonly sales = signal<PendingSale[]>([]);
   protected readonly message = signal('');
   protected readonly error = signal('');

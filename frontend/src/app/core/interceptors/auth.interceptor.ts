@@ -2,19 +2,11 @@ import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, finalize, Observable, shareReplay, switchMap, throwError } from 'rxjs';
-import { environment } from '../../../environments/environment';
 import { AuthResponse } from '../models/auth.model';
 import { AuthService } from '../services/auth.service';
+import { resolveApiUrl } from '../utils/api-url';
 
 let refreshInFlight$: Observable<AuthResponse> | null = null;
-
-function resolveApiUrl(url: string): string {
-  const base = environment.apiBase.replace(/\/$/, '');
-  if (!base || !url.startsWith('/api/')) {
-    return url;
-  }
-  return `${base}${url}`;
-}
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   if (req.url.startsWith('/api/')) {

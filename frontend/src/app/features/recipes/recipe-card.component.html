@@ -2,7 +2,7 @@
   <div class="recipe-card__media">
     @if (!imageFailed()) {
       <img
-        [src]="recipe().imageUrl"
+        [src]="resolveApiUrl(recipe().imageUrl)"
         [alt]="recipe().name"
         loading="lazy"
         decoding="async"

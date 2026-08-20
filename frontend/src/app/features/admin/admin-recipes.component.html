@@ -21,7 +21,7 @@
 <ul class="recipe-admin-list">
   @for (recipe of recipes(); track recipe.id) {
     <li>
-      <img class="thumb" [src]="recipe.imageUrl" [alt]="recipe.name" loading="lazy" decoding="async" />
+      <img class="thumb" [src]="resolveApiUrl(recipe.imageUrl)" [alt]="recipe.name" loading="lazy" decoding="async" />
       <div class="grow">
         <strong>{{ recipe.name }}</strong>
         <small>{{ formatCategory(recipe.category) }} · {{ formatPrice(recipe.price) }}</small>

@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { RecipeCategory, RecipeListItem } from '../../core/models/recipe.model';
 import { RecipeService } from '../../core/services/recipe.service';
+import { resolveApiUrl } from '../../core/utils/api-url';
 import { formatCategory, formatPrice } from '../../core/utils/recipe-format';
 
 @Component({
@@ -16,6 +17,7 @@ export class AdminRecipesComponent implements OnInit {
   private readonly recipesApi = inject(RecipeService);
   protected readonly formatCategory = formatCategory;
   protected readonly formatPrice = formatPrice;
+  protected readonly resolveApiUrl = resolveApiUrl;
   protected readonly search = new FormControl('', { nonNullable: true });
   protected readonly recipes = signal<RecipeListItem[]>([]);
   protected readonly categories = signal<RecipeCategory[]>([]);

@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RecipeWritePayload } from '../../core/models/auth.model';
 import { RecipeCategory } from '../../core/models/recipe.model';
 import { RecipeService } from '../../core/services/recipe.service';
+import { resolveApiUrl } from '../../core/utils/api-url';
 import { formatCategory } from '../../core/utils/recipe-format';
 
 @Component({
@@ -20,6 +21,7 @@ export class RecipeFormComponent implements OnInit {
   private readonly router = inject(Router);
 
   protected readonly formatCategory = formatCategory;
+  protected readonly resolveApiUrl = resolveApiUrl;
   protected readonly categories = signal<RecipeCategory[]>([]);
   protected readonly saving = signal(false);
   protected readonly error = signal('');

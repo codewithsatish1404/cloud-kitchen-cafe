@@ -112,7 +112,7 @@
     <input type="file" accept="image/*" (change)="onFile($event)" />
   </label>
   @if (preview()) {
-    <img [src]="preview()" alt="Recipe preview" style="max-width:220px;border-radius:12px" />
+    <img [src]="resolveApiUrl(preview())" alt="Recipe preview" style="max-width:220px;border-radius:12px" />
   }
 
   <div class="row-actions">

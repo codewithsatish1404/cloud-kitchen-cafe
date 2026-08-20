@@ -120,7 +120,7 @@
                       <div class="taste__media">
                         @if (!failedImages()[item.id]) {
                           <img
-                            [src]="item.imageUrl"
+                            [src]="resolveApiUrl(item.imageUrl)"
                             [alt]="item.name"
                             loading="lazy"
                             decoding="async"

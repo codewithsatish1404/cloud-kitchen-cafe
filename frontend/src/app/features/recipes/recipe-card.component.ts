@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, effect, inject, input, signal } fro
 import { RouterLink } from '@angular/router';
 import { RecipeListItem } from '../../core/models/recipe.model';
 import { SalesService } from '../../core/services/sales.service';
+import { resolveApiUrl } from '../../core/utils/api-url';
 import { formatCategory, formatPrice } from '../../core/utils/recipe-format';
 
 @Component({
@@ -17,6 +18,7 @@ export class RecipeCardComponent {
 
   protected readonly formatCategory = formatCategory;
   protected readonly formatPrice = formatPrice;
+  protected readonly resolveApiUrl = resolveApiUrl;
   protected readonly imageFailed = signal(false);
   protected readonly panelOpen = signal(false);
   protected readonly quantity = signal(1);

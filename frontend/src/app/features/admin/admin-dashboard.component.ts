@@ -2,6 +2,7 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AnalyticsPayload } from '../../core/models/auth.model';
 import { AdminService } from '../../core/services/admin.service';
+import { resolveApiUrl } from '../../core/utils/api-url';
 import { formatCategory, formatPrice, formatQtyPrice } from '../../core/utils/recipe-format';
 
 const RANGES = [
@@ -27,6 +28,7 @@ export class AdminDashboardComponent implements OnInit {
   protected readonly formatCategory = formatCategory;
   protected readonly formatPrice = formatPrice;
   protected readonly formatQtyPrice = formatQtyPrice;
+  protected readonly resolveApiUrl = resolveApiUrl;
   protected readonly ranges = RANGES;
   protected readonly period = signal('today');
   protected readonly from = signal(this.isoDate(new Date()));
