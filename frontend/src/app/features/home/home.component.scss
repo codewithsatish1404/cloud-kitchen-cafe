@@ -345,24 +345,25 @@
 .taste__row {
   display: flex;
   gap: 1rem;
+  width: 100%;
   max-width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: 0.25rem;
-  padding: 0.15rem 0 0.85rem;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 0.25rem 1.5rem;
+  padding: 0.15rem 1.5rem 0.85rem 0;
   touch-action: pan-x pan-y;
 }
 
 .taste__card {
   box-sizing: border-box;
-  flex: 0 0 min(16.5rem, 78%);
-  width: min(16.5rem, 78%);
-  min-width: min(14.5rem, 82vw);
+  flex: 0 0 auto;
+  width: min(16.5rem, calc(100% - 2.75rem));
   max-width: 18rem;
   scroll-snap-align: start;
+  scroll-snap-stop: normal;
   overflow: hidden;
   border-radius: 18px;
   background: var(--color-bg);
@@ -460,9 +461,8 @@
 }
 
 .menu__skel {
-  flex: 0 0 min(16.5rem, 78%);
-  width: min(16.5rem, 78%);
-  min-width: min(14.5rem, 82vw);
+  flex: 0 0 auto;
+  width: min(16.5rem, calc(100% - 2.75rem));
   min-height: 280px;
   border-radius: 18px;
   background: linear-gradient(90deg, #efe6da 25%, #f7f1ea 50%, #efe6da 75%);
@@ -508,6 +508,8 @@
     overscroll-behavior-x: auto;
     scroll-snap-type: none;
     touch-action: auto;
+    padding: 0.15rem 0 0.85rem;
+    scroll-padding-inline: 0;
   }
 
   .taste__card,

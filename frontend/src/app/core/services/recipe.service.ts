@@ -57,6 +57,13 @@ export class RecipeService {
     return this.http.get<{ stations: KitchenStation[] }>('/api/kitchen/methods');
   }
 
+  submitChecklist(payload: {
+    sectionId: string;
+    items: { id: string; label: string; detail?: string; checked: boolean }[];
+  }) {
+    return this.http.post<{ message: string }>('/api/kitchen/checklists', payload);
+  }
+
   create(payload: RecipeWritePayload) {
     return this.http.post<{ recipe: RecipeListItem }>(this.baseUrl, payload);
   }

@@ -34,6 +34,11 @@ export interface AnalyticsPayload {
   categoryPerformance: { category: string; revenue: number; orders: number; percent: number }[];
   peakHours: { hour: number; label: string; orders: number }[];
   verifiedSales: VerifiedSaleItem[];
+  itemsByCategory?: {
+    daily: CategorySoldBucket[];
+    weekly: CategorySoldBucket[];
+    monthly: CategorySoldBucket[];
+  };
 }
 
 export interface TopRecipeItem {
@@ -46,6 +51,19 @@ export interface TopRecipeItem {
   revenue: number;
   percent: number;
   imageUrl: string;
+}
+
+export interface CategorySoldRow {
+  category: string;
+  itemsSold: number;
+  revenue: number;
+  orders: number;
+}
+
+export interface CategorySoldBucket {
+  key: string;
+  label: string;
+  rows: CategorySoldRow[];
 }
 
 export interface VerifiedSaleItem {
@@ -73,6 +91,22 @@ export interface PendingSale {
   size: 'regular' | 'large';
   type: 'ADD' | 'REMOVE';
   submittedByName: string;
+  createdAt: string;
+}
+
+export interface ChecklistItemRecord {
+  id: string;
+  label: string;
+  detail?: string;
+  checked: boolean;
+}
+
+export interface ChecklistRecord {
+  id: string;
+  submittedByName: string;
+  sectionId: 'daily' | 'weekly' | 'monthly';
+  sectionTitle: string;
+  items: ChecklistItemRecord[];
   createdAt: string;
 }
 

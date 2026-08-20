@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response, Router } from 'express';
-import { listKitchenMethods } from '../controllers/kitchen.controller';
+import { listKitchenMethods, submitChecklist } from '../controllers/kitchen.controller';
 import { requireAuth } from '../middleware/auth';
 
 function wrap(handler: (req: Request, res: Response) => Promise<void>) {
@@ -10,3 +10,4 @@ function wrap(handler: (req: Request, res: Response) => Promise<void>) {
 
 export const kitchenRouter = Router();
 kitchenRouter.get('/methods', requireAuth, wrap(listKitchenMethods));
+kitchenRouter.post('/checklists', requireAuth, wrap(submitChecklist));

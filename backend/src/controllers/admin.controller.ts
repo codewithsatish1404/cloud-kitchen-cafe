@@ -3,6 +3,7 @@ import { Request, Response } from 'express';
 import { User } from '../models/User';
 import { Sale } from '../models/Sale';
 import { Recipe } from '../models/Recipe';
+import { ChecklistSubmission } from '../models/ChecklistSubmission';
 import { isValidObjectId } from '../utils/query';
 
 const PERIODS = ['today', '7d', '30d', '3m', '1y', 'custom'] as const;
@@ -128,8 +129,86 @@ function percent(part: number, total: number): number {
   return Math.round((part / total) * 1000) / 10;
 }
 
+type SoldAggRow = {
+  _id: { day: string; week: string; month: string; category: string };
+  itemsSold: number;
+  revenue: number;
+  orders: number;
+};
+
+type SoldBucket = {
+  key: string;
+  label: string;
+  rows: { category: string; itemsSold: number; revenue: number; orders: number }[];
+};
+
+function foldSold(rows: SoldAggRow[], field: 'day' | 'week' | 'month', labelFor: (key: string) => string): SoldBucket[] {
+  const buckets = new Map<string, SoldBucket>();
+  for (const row of rows) {
+    const key = row._id[field];
+    if (!key) {
+      continue;
+    }
+    let bucket = buckets.get(key);
+    if (!bucket) {
+      bucket = { key, label: labelFor(key), rows: [] };
+      buckets.set(key, bucket);
+    }
+    bucket.rows.push({
+      category: row._id.category || 'uncategorized',
+      itemsSold: Math.max(0, row.itemsSold ?? 0),
+      revenue: Math.max(0, row.revenue ?? 0),
+      orders: Math.max(0, row.orders ?? 0),
+    });
+  }
+  return [...buckets.values()]
+    .map((bucket) => ({
+      ...bucket,
+      rows: bucket.rows.sort((a, b) => b.itemsSold - a.itemsSold || b.revenue - a.revenue),
+    }))
+    .sort((a, b) => a.key.localeCompare(b.key));
+}
+
+function daySummaryLabel(key: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key);
+  if (!match) {
+    return key;
+  }
+  return dayLabel(new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+}
+
+function weekSummaryLabel(key: string): string {
+  const match = /^(\d{4})-W(\d{2})$/.exec(key);
+  if (!match) {
+    return key;
+  }
+  return `Week ${Number(match[2])}, ${match[1]}`;
+}
+
+function monthSummaryLabel(key: string): string {
+  const match = /^(\d{4})-(\d{2})$/.exec(key);
+  if (!match) {
+    return key;
+  }
+  return monthLabel(new Date(Number(match[1]), Number(match[2]) - 1, 1)) + ` ${match[1]}`;
+}
+
+const TEST_WORKER_FILTER = {
+  $nor: [
+    { email: { $regex: /(^e2e\.|@cafe\.test$)/i } },
+    { name: { $regex: /^E2E Worker\b/i } },
+  ],
+};
+
+function workerListFilter(): Record<string, unknown> {
+  if (process.env.NODE_ENV === 'test') {
+    return { role: 'WORKER' };
+  }
+  return { role: 'WORKER', ...TEST_WORKER_FILTER };
+}
+
 export async function listWorkers(_req: Request, res: Response): Promise<void> {
-  const workers = await User.find({ role: 'WORKER' })
+  const workers = await User.find({ ...workerListFilter(), status: { $ne: 'DEACTIVATED' } })
     .select('name email status createdAt')
     .sort({ createdAt: -1 })
     .lean();
@@ -166,6 +245,21 @@ export async function updateWorkerStatus(req: Request, res: Response): Promise<v
     return;
   }
 
+  if (action === 'deactivate') {
+    const workerId = worker._id;
+    await Sale.deleteMany({ submittedBy: workerId, status: 'PENDING' });
+    await worker.deleteOne();
+    res.json({
+      worker: {
+        id: String(workerId),
+        name: worker.name,
+        email: worker.email,
+        status: 'DEACTIVATED',
+      },
+    });
+    return;
+  }
+
   worker.status = status;
   if (status !== 'ACTIVE') {
     worker.refreshTokens = [];
@@ -182,11 +276,12 @@ export async function updateWorkerStatus(req: Request, res: Response): Promise<v
 }
 
 export async function adminBadges(_req: Request, res: Response): Promise<void> {
-  const [pendingSales, pendingWorkers] = await Promise.all([
+  const [pendingSales, pendingWorkers, checklistCount] = await Promise.all([
     Sale.countDocuments({ status: 'PENDING' }),
-    User.countDocuments({ role: 'WORKER', status: 'PENDING' }),
+    User.countDocuments({ ...workerListFilter(), status: 'PENDING' }),
+    ChecklistSubmission.countDocuments(),
   ]);
-  res.json({ pendingSales, pendingWorkers });
+  res.json({ pendingSales, pendingWorkers, checklistCount });
 }
 
 export async function analytics(req: Request, res: Response): Promise<void> {
@@ -203,6 +298,9 @@ export async function analytics(req: Request, res: Response): Promise<void> {
 
   const aggOpts = { maxTimeMS: 15000 } as const;
 
+  const rangeDays = Math.max(1, Math.ceil((end.getTime() - start.getTime()) / 86400000));
+  const detailList = period === 'today' || (period === 'custom' && rangeDays <= 1);
+
   const [
     totalsRows,
     topRecipes,
@@ -210,6 +308,7 @@ export async function analytics(req: Request, res: Response): Promise<void> {
     grouped,
     hourRows,
     verifiedSales,
+    soldAgg,
     recipeCount,
   ] = await Promise.all([
     Sale.aggregate(
@@ -243,7 +342,7 @@ export async function analytics(req: Request, res: Response): Promise<void> {
         },
         { $match: { orders: { $gt: 0 } } },
         { $sort: { orders: -1, revenue: -1 } },
-        { $limit: 8 },
+        { $limit: 10 },
       ],
       aggOpts
     ),
@@ -287,7 +386,31 @@ export async function analytics(req: Request, res: Response): Promise<void> {
       ],
       aggOpts
     ),
-    Sale.aggregate([{ $match: match }, { $sort: { verifiedAt: -1, createdAt: -1 } }, { $limit: 80 }], aggOpts),
+    Sale.aggregate(
+      detailList
+        ? [{ $match: match }, { $sort: { verifiedAt: -1, createdAt: -1 } }]
+        : [{ $match: match }, { $sort: { verifiedAt: -1, createdAt: -1 } }, { $limit: 0 }],
+      aggOpts
+    ),
+    Sale.aggregate(
+      [
+        { $match: match },
+        {
+          $group: {
+            _id: {
+              day: { $dateToString: { format: '%Y-%m-%d', date: dateExpr, timezone: TZ } },
+              week: { $dateToString: { format: '%G-W%V', date: dateExpr, timezone: TZ } },
+              month: { $dateToString: { format: '%Y-%m', date: dateExpr, timezone: TZ } },
+              category: { $ifNull: ['$category', 'uncategorized'] },
+            },
+            itemsSold: { $sum: signedQty },
+            revenue: { $sum: signedRevenue },
+            orders: { $sum: { $cond: [{ $eq: ['$type', 'ADD'] }, 1, 0] } },
+          },
+        },
+      ],
+      aggOpts
+    ),
     Recipe.countDocuments().maxTimeMS(8000),
   ]);
 
@@ -355,6 +478,11 @@ export async function analytics(req: Request, res: Response): Promise<void> {
       verifiedAt: sale.verifiedAt || sale.createdAt,
       status: sale.status,
     })),
+    itemsByCategory: {
+      daily: foldSold(soldAgg, 'day', daySummaryLabel),
+      weekly: foldSold(soldAgg, 'week', weekSummaryLabel),
+      monthly: foldSold(soldAgg, 'month', monthSummaryLabel),
+    },
   });
 }
 
@@ -388,6 +516,59 @@ export async function resetAnalytics(req: Request, res: Response): Promise<void>
   const result = await Sale.deleteMany({});
   res.json({
     message: 'Analytics reset. Sales data now starts from zero.',
+    deleted: result.deletedCount ?? 0,
+  });
+}
+
+export async function listChecklists(_req: Request, res: Response): Promise<void> {
+  const records = await ChecklistSubmission.find()
+    .select('submittedByName sectionId sectionTitle items createdAt')
+    .sort({ createdAt: -1 })
+    .limit(200)
+    .lean();
+
+  res.json({
+    checklists: records.map((record) => ({
+      id: String(record._id),
+      submittedByName: record.submittedByName,
+      sectionId: record.sectionId,
+      sectionTitle: record.sectionTitle,
+      items: record.items,
+      createdAt: record.createdAt,
+    })),
+  });
+}
+
+export async function resetChecklists(req: Request, res: Response): Promise<void> {
+  const identity = String(req.body?.email ?? req.body?.username ?? '').trim().toLowerCase();
+  const password = String(req.body?.password ?? '');
+
+  if (!identity || !password) {
+    res.status(400).json({ message: 'Enter your email and password to reset checklists.' });
+    return;
+  }
+
+  const admin = await User.findById(req.user?.id);
+  if (!admin || admin.role !== 'ADMIN') {
+    res.status(403).json({ message: 'Admin access required.' });
+    return;
+  }
+
+  const emailMatch = admin.email.toLowerCase() === identity;
+  const nameMatch = admin.name.trim().toLowerCase() === identity;
+  if (!emailMatch && !nameMatch) {
+    res.status(401).json({ message: 'Email or username does not match this admin account.' });
+    return;
+  }
+
+  if (!(await bcrypt.compare(password, admin.passwordHash))) {
+    res.status(401).json({ message: 'Invalid password.' });
+    return;
+  }
+
+  const result = await ChecklistSubmission.deleteMany({});
+  res.json({
+    message: 'All checklist submissions have been cleared.',
     deleted: result.deletedCount ?? 0,
   });
 }

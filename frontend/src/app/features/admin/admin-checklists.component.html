@@ -1,0 +1,73 @@
+<h2>Checklist records</h2>
+<p class="admin-lead">Submitted kitchen checklists from workers and admins.</p>
+
+@if (message()) {
+  <p class="admin-msg admin-msg--ok">{{ message() }}</p>
+}
+@if (error()) {
+  <p class="admin-msg admin-msg--err">{{ error() }}</p>
+}
+
+<div class="dash-toolbar">
+  <p class="muted">{{ records().length }} submission{{ records().length === 1 ? '' : 's' }}</p>
+  <button type="button" class="btn btn-outline" (click)="openReset()" [disabled]="!records().length">
+    Reset all
+  </button>
+</div>
+
+@if (!records().length) {
+  <p class="muted">No checklist submissions yet.</p>
+} @else {
+  <ul class="accordion">
+    @for (record of records(); track record.id) {
+      <li>
+        <button type="button" class="accordion__head" (click)="toggle(record.id)" [attr.aria-expanded]="openId() === record.id">
+          <strong>Checked by: {{ record.submittedByName }}</strong>
+          <small>Checklist: {{ record.sectionTitle }} · {{ formatWhen(record.createdAt) }}</small>
+        </button>
+        @if (openId() === record.id) {
+          <div class="accordion__body">
+            <ul class="check-record">
+              @for (item of record.items; track item.id) {
+                <li>
+                  <span class="check-mark" [class.check-mark--yes]="item.checked" [class.check-mark--no]="!item.checked">
+                    {{ item.checked ? 'Checked' : 'Not checked' }}
+                  </span>
+                  <div class="grow">
+                    <strong>{{ item.label }}</strong>
+                    @if (item.detail) {
+                      <small>{{ item.detail }}</small>
+                    }
+                  </div>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </li>
+    }
+  </ul>
+}
+
+@if (resetOpen()) {
+  <div class="modal-back">
+    <div class="modal" role="dialog" aria-labelledby="reset-checklists-title">
+      <h2 id="reset-checklists-title">Reset all checklists?</h2>
+      <p class="muted">This deletes every submitted checklist record. Confirm with your admin email and password.</p>
+      <label class="reset-field">
+        Email / username
+        <input type="text" [ngModel]="resetEmail()" (ngModelChange)="resetEmail.set($event)" autocomplete="username" />
+      </label>
+      <label class="reset-field">
+        Password
+        <input type="password" [ngModel]="resetPassword()" (ngModelChange)="resetPassword.set($event)" autocomplete="current-password" />
+      </label>
+      <div class="row-actions" style="margin-top:1rem">
+        <button type="button" class="btn btn-outline" (click)="closeReset()" [disabled]="resetSaving()">Cancel</button>
+        <button type="button" class="btn btn-primary" (click)="confirmReset()" [disabled]="resetSaving()">
+          {{ resetSaving() ? 'Resetting…' : 'Reset all checklists' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

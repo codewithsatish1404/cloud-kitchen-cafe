@@ -7,11 +7,15 @@ const User = vi.hoisted(() => ({
 }));
 const Sale = vi.hoisted(() => ({
   countDocuments: vi.fn(),
+  deleteMany: vi.fn(),
 }));
 
 vi.mock('../../src/models/User', () => ({ User }));
 vi.mock('../../src/models/Sale', () => ({ Sale }));
 vi.mock('../../src/models/Recipe', () => ({ Recipe: { countDocuments: vi.fn() } }));
+vi.mock('../../src/models/ChecklistSubmission', () => ({
+  ChecklistSubmission: { countDocuments: vi.fn().mockResolvedValue(0), find: vi.fn(), deleteMany: vi.fn() },
+}));
 
 import { adminBadges, updateWorkerStatus } from '../../src/controllers/admin.controller';
 
@@ -22,6 +26,8 @@ describe('admin controller', () => {
     User.findOne.mockReset();
     User.countDocuments.mockReset();
     Sale.countDocuments.mockReset();
+    Sale.deleteMany.mockReset();
+    Sale.deleteMany.mockResolvedValue({ deletedCount: 0 });
   });
 
   it('rejects an invalid worker action or id', async () => {
@@ -63,11 +69,28 @@ describe('admin controller', () => {
     expect(worker.refreshTokens).toEqual([]);
   });
 
+  it('deletes a worker and pending sales on deactivate', async () => {
+    const worker = {
+      _id: WORKER_ID,
+      name: 'Sam',
+      email: 'sam@cafe.com',
+      role: 'WORKER',
+      status: 'ACTIVE',
+      deleteOne: vi.fn().mockResolvedValue(undefined),
+    };
+    User.findOne.mockResolvedValue(worker);
+    const res = mockRes();
+    await updateWorkerStatus(mockReq({ params: { id: WORKER_ID }, body: { action: 'deactivate' } }), res);
+    expect(Sale.deleteMany).toHaveBeenCalledWith({ submittedBy: WORKER_ID, status: 'PENDING' });
+    expect(worker.deleteOne).toHaveBeenCalled();
+    expect(res.body).toMatchObject({ worker: { status: 'DEACTIVATED', email: 'sam@cafe.com' } });
+  });
+
   it('returns pending sale and worker badge counts', async () => {
     Sale.countDocuments.mockResolvedValue(3);
     User.countDocuments.mockResolvedValue(2);
     const res = mockRes();
     await adminBadges(mockReq(), res);
-    expect(res.body).toEqual({ pendingSales: 3, pendingWorkers: 2 });
+    expect(res.body).toEqual({ pendingSales: 3, pendingWorkers: 2, checklistCount: 0 });
   });
 });

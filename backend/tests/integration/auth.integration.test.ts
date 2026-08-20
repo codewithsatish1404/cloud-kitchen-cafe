@@ -63,6 +63,26 @@ describe('Phase 2 — Authentication', () => {
       password: 'wrong-password',
     });
     expect(res.status).toBe(401);
+    expect(res.body.message).toBe('Invalid email or password.');
+  });
+
+  it('POST /api/auth/login stays public even with an invalid access cookie', async () => {
+    const res = await request(getApp())
+      .post('/api/auth/login')
+      .set('Cookie', 'ck_access=not-a-jwt; ck_refresh=also-invalid')
+      .send({
+        email: ADMIN_EMAIL,
+        password: ADMIN_PASSWORD,
+      });
+    expect(res.status).toBe(200);
+    expect(res.body.user.role).toBe('ADMIN');
+    expect(res.body.message).toBeUndefined();
+
+    const setCookie = res.headers['set-cookie'] ?? [];
+    const serialized = Array.isArray(setCookie) ? setCookie.join('\n') : String(setCookie);
+    expect(serialized).toMatch(/ck_access=/);
+    expect(serialized).toMatch(/ck_refresh=/);
+    expect(serialized).toMatch(/HttpOnly/i);
   });
 
   it('GET /api/auth/me uses the access cookie and loads the user from MongoDB', async () => {
@@ -77,6 +97,7 @@ describe('Phase 2 — Authentication', () => {
   it('GET /api/auth/me rejects a missing token', async () => {
     const res = await request(getApp()).get('/api/auth/me');
     expect(res.status).toBe(401);
+    expect(res.body.message).toBe('Please sign in to continue.');
   });
 
   it('POST /api/auth/refresh rotates the refresh cookie', async () => {

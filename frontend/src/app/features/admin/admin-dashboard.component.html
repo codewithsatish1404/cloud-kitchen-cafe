@@ -165,25 +165,54 @@
 
   <section class="chart">
     <h2>Items sold by category</h2>
-    @if (!stats.verifiedSales.length) {
-      <p class="muted">Verified item sales will show here.</p>
+    @if (showSoldDetail()) {
+      @if (!stats.verifiedSales.length) {
+        <p class="muted">Verified item sales will show here.</p>
+      } @else {
+        <ul class="recipe-admin-list category-scroll cafe-scroll">
+          @for (sale of stats.verifiedSales; track sale.id) {
+            <li class="sale-detail">
+              <div class="grow">
+                <strong>{{ formatCategory(sale.category) }} · {{ sale.recipeName }}</strong>
+                <small>
+                  {{ formatQtyPrice(sale.quantity, sale.unitPrice) }}
+                  · {{ formatPrice(sale.revenue) }}
+                  · {{ formatWhen(sale.verifiedAt) }}
+                  · Assigned by: {{ sale.submittedByName }}
+                </small>
+              </div>
+              <span class="verified-tag">Verified</span>
+            </li>
+          }
+        </ul>
+      }
     } @else {
-      <ul class="recipe-admin-list category-scroll cafe-scroll">
-        @for (sale of stats.verifiedSales; track sale.id) {
-          <li class="sale-detail">
-            <div class="grow">
-              <strong>{{ formatCategory(sale.category) }} · {{ sale.recipeName }}</strong>
-              <small>
-                {{ formatQtyPrice(sale.quantity, sale.unitPrice) }}
-                · {{ formatPrice(sale.revenue) }}
-                · {{ formatWhen(sale.verifiedAt) }}
-                · Assigned by: {{ sale.submittedByName }}
-              </small>
-            </div>
-            <span class="verified-tag">Verified</span>
-          </li>
+      <div class="sold-summary">
+        @for (grain of soldGrains; track grain) {
+          <section class="sold-block">
+            <h3>{{ grain === 'daily' ? 'Daily' : grain === 'weekly' ? 'Weekly' : 'Monthly' }}</h3>
+            @if (showSoldGrain(grain) && (stats.itemsByCategory?.[grain]?.length ?? 0) > 0) {
+              <ul class="sold-buckets">
+                @for (bucket of stats.itemsByCategory?.[grain] ?? []; track bucket.key) {
+                  <li>
+                    <strong>{{ bucket.label }}</strong>
+                    <ul>
+                      @for (row of bucket.rows; track row.category) {
+                        <li>
+                          <span>{{ formatCategory(row.category) }}</span>
+                          <small>{{ row.itemsSold }} sold · {{ formatPrice(row.revenue) }} · {{ row.orders }} orders</small>
+                        </li>
+                      }
+                    </ul>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="muted">Data not available</p>
+            }
+          </section>
         }
-      </ul>
+      </div>
     }
   </section>
 }

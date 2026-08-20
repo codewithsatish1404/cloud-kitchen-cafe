@@ -23,6 +23,12 @@
       <div class="setup__panel">
         @if (openSection() === 'daily' || openSection() === 'weekly' || openSection() === 'monthly') {
           <h2>{{ cards().find((item) => item.id === openSection())?.title }}</h2>
+          @if (submitMessage()) {
+            <p class="setup__notice setup__notice--ok">{{ submitMessage() }}</p>
+          }
+          @if (submitError()) {
+            <p class="setup__notice setup__notice--err">{{ submitError() }}</p>
+          }
           <ul class="check-list">
             @for (item of checklistFor(openSection()); track item.id) {
               <li>
@@ -38,6 +44,11 @@
               </li>
             }
           </ul>
+          <div class="setup__submit">
+            <button type="button" class="btn btn-primary" (click)="submitChecklist()" [disabled]="submitting()">
+              {{ submitting() ? 'Submitting…' : 'Submit' }}
+            </button>
+          </div>
         }
 
         @if (openSection() === 'fillings') {

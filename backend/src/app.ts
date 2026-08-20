@@ -5,7 +5,7 @@ import helmet from 'helmet';
 import { apiLimiter, authLimiter, testApiLimiter } from './middleware/rateLimit';
 import { noStore, sanitizeBody } from './middleware/sanitize';
 import { adminRouter } from './routes/admin.routes';
-import { authRouter } from './routes/auth.routes';
+import { protectedAuthRouter, publicAuthRouter } from './routes/auth.routes';
 import { homeRouter } from './routes/home.routes';
 import { kitchenRouter } from './routes/kitchen.routes';
 import { recipesRouter } from './routes/recipes.routes';
@@ -54,12 +54,14 @@ export function createApp() {
   });
 
   if (tightRateLimit) {
-    app.use('/api/auth', testApiLimiter, noStore, authRouter);
-  } else if (process.env.VITEST) {
-    app.use('/api/auth', noStore, authRouter);
+    app.use('/api/auth', testApiLimiter, noStore);
+  } else if (!process.env.VITEST) {
+    app.use('/api/auth', authLimiter, noStore);
   } else {
-    app.use('/api/auth', authLimiter, noStore, authRouter);
+    app.use('/api/auth', noStore);
   }
+  app.use('/api/auth', publicAuthRouter);
+  app.use('/api/auth', protectedAuthRouter);
   app.use('/api/home', homeRouter);
   app.use('/api/admin', noStore, adminRouter);
   app.use('/api/sales', noStore, salesRouter);

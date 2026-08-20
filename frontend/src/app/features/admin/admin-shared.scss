@@ -85,10 +85,14 @@
   display: grid;
   gap: 1rem;
   margin-bottom: 0;
+  min-width: 0;
+}
+
+.dash-split .chart {
+  min-width: 0;
 }
 
 .rank-list,
-.cat-perf,
 .peak-list {
   list-style: none;
   margin: 0;
@@ -97,8 +101,7 @@
   gap: 0.65rem;
 }
 
-.rank-list li,
-.cat-perf li {
+.rank-list li {
   display: flex;
   align-items: center;
   gap: 0.7rem;
@@ -120,9 +123,10 @@
 
 .donut-row {
   display: grid;
-  grid-template-columns: 140px 1fr;
+  grid-template-columns: 1fr;
   gap: 1rem;
-  align-items: center;
+  justify-items: center;
+  min-width: 0;
 }
 
 .donut {
@@ -130,32 +134,182 @@
   height: 140px;
 }
 
+.cat-perf {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+}
+
+.cat-perf li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  min-width: 0;
+  padding: 0.5rem 0.6rem;
+  background: var(--color-bg);
+  border-radius: var(--radius-sm);
+}
+
 .cat-perf i {
   width: 10px;
   height: 10px;
+  margin-top: 0.35rem;
   border-radius: 50%;
   flex-shrink: 0;
 }
 
+.sold-summary {
+  display: grid;
+  gap: 1rem;
+}
+
+.sold-block h3 {
+  font-size: 0.92rem;
+  margin: 0 0 0.45rem;
+  color: var(--color-primary-dark);
+}
+
+.sold-buckets {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.sold-buckets > li {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.75rem;
+  min-width: 0;
+}
+
+.sold-buckets > li > strong {
+  display: block;
+  margin-bottom: 0.35rem;
+}
+
+.sold-buckets ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.sold-buckets ul li {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.sold-buckets small {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.accordion {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.accordion > li {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.accordion__head {
+  width: 100%;
+  display: grid;
+  gap: 0.2rem;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 0.8rem 0.9rem;
+  font: inherit;
+}
+
+.accordion__head small {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.accordion__body {
+  border-top: 1px solid var(--color-border);
+  padding: 0.7rem 0.9rem 0.9rem;
+}
+
+.check-record {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.check-record li {
+  display: flex;
+  gap: 0.55rem;
+  align-items: flex-start;
+  padding: 0.4rem 0;
+  min-width: 0;
+}
+
+.check-record li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.check-mark {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.12rem 0.4rem;
+  border-radius: 999px;
+}
+
+.check-mark--yes {
+  background: #e8f3ea;
+  color: var(--color-success);
+}
+
+.check-mark--no {
+  background: var(--color-bg-warm);
+  color: var(--color-text-muted);
+}
+
 .peak-list {
   max-height: 320px;
+  overflow-x: hidden;
   overflow-y: auto;
+  padding-right: 0.45rem;
+  scrollbar-gutter: stable;
 }
 
 .peak-list li {
   display: grid;
-  grid-template-columns: 4.5rem 1fr 2rem;
-  gap: 0.6rem;
+  grid-template-columns: minmax(3.75rem, 4.75rem) minmax(0, 1fr) minmax(2.75rem, auto);
+  gap: 0.5rem 0.6rem;
   align-items: center;
+  min-width: 0;
 }
 
 .peak-label {
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--color-primary-dark);
+  white-space: nowrap;
 }
 
 .peak-track {
+  min-width: 0;
   height: 10px;
   background: var(--color-bg-warm);
   border-radius: 999px;
@@ -170,14 +324,18 @@
 }
 
 .peak-count {
+  min-width: 2.5rem;
   font-size: 0.75rem;
   font-weight: 700;
   color: var(--color-text-muted);
   text-align: right;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
 }
 
 .verified-tag {
   flex-shrink: 0;
+  align-self: center;
   padding: 0.2rem 0.55rem;
   border-radius: 999px;
   background: #e8f3ea;
@@ -186,10 +344,12 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
+  white-space: nowrap;
 }
 
 .sale-detail {
   align-items: flex-start;
+  min-width: 0;
 }
 
 .reset-field {
@@ -404,6 +564,8 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: 0.7rem 0.85rem;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .best-grid img,
@@ -431,6 +593,7 @@
   display: block;
   color: var(--color-text-muted);
   font-size: 0.8rem;
+  overflow-wrap: anywhere;
 }
 
 .row-actions {
@@ -540,6 +703,18 @@
   margin-top: 1rem;
 }
 
+@media (min-width: 700px) {
+  .cat-perf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sold-buckets ul li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+}
+
 @media (min-width: 768px) {
   .stat-grid {
     grid-template-columns: repeat(4, 1fr);
@@ -560,6 +735,10 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
+  }
+
+  .recipe-admin-list li.sale-detail {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
   .recipe-admin-list .row-actions {
@@ -593,11 +772,26 @@
     gap: 0.75rem;
   }
 
+  .recipe-admin-list li.sale-detail {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+
+  .sale-list li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 0.75rem;
+    overflow: hidden;
+  }
+
+  .sale-list .row-actions,
   .recipe-admin-list .row-actions {
     grid-column: 1 / -1;
     width: 100%;
   }
 
+  .sale-list .row-actions .btn,
   .recipe-admin-list .row-actions .btn {
     flex: 1 1 calc(50% - 0.4rem);
     min-height: 44px;
@@ -617,6 +811,17 @@
   .donut-row {
     grid-template-columns: 1fr;
     justify-items: center;
+  }
+}
+
+@media (max-width: 379px) {
+  .recipe-admin-list li.sale-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .peak-list li {
+    grid-template-columns: minmax(3.5rem, auto) minmax(0, 1fr) minmax(2.5rem, auto);
+    gap: 0.4rem;
   }
 }
 

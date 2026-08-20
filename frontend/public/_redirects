@@ -1,1 +1,4 @@
-/*    /index.html   200
+/home    /home/index.html   200
+/login   /login/index.html  200
+/register /register/index.html 200
+/*       /index.html   200

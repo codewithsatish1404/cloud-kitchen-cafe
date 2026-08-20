@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, DestroyRef, afterNextRender, inject, OnInit } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AdminService } from '../../core/services/admin.service';
 
@@ -25,6 +25,12 @@ import { AdminService } from '../../core/services/admin.service';
               <span class="nav-badge">{{ admin.pendingWorkers() }}</span>
             }
           </a>
+          <a routerLink="/admin/checklists" routerLinkActive="active">
+            Checklist
+            @if (admin.checklistCount() > 0) {
+              <span class="nav-badge">{{ admin.checklistCount() }}</span>
+            }
+          </a>
           <a routerLink="/admin/security" routerLinkActive="active">Security</a>
         </nav>
         <router-outlet />
@@ -35,6 +41,16 @@ import { AdminService } from '../../core/services/admin.service';
 })
 export class AdminLayoutComponent implements OnInit {
   protected readonly admin = inject(AdminService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  constructor() {
+    afterNextRender(() => {
+      const timer = setInterval(() => {
+        this.admin.loadBadges().subscribe({ error: () => undefined });
+      }, 15000);
+      this.destroyRef.onDestroy(() => clearInterval(timer));
+    });
+  }
 
   ngOnInit(): void {
     this.admin.loadBadges().subscribe({ error: () => undefined });

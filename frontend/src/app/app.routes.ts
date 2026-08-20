@@ -83,6 +83,11 @@ export const routes: Routes = [
               import('./features/admin/admin-workers.component').then((m) => m.AdminWorkersComponent),
           },
           {
+            path: 'checklists',
+            loadComponent: () =>
+              import('./features/admin/admin-checklists.component').then((m) => m.AdminChecklistsComponent),
+          },
+          {
             path: 'security',
             loadComponent: () =>
               import('./features/admin/admin-security.component').then((m) => m.AdminSecurityComponent),

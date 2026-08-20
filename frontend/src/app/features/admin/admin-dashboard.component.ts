@@ -30,6 +30,7 @@ export class AdminDashboardComponent implements OnInit {
   protected readonly formatQtyPrice = formatQtyPrice;
   protected readonly resolveApiUrl = resolveApiUrl;
   protected readonly ranges = RANGES;
+  protected readonly soldGrains = ['daily', 'weekly', 'monthly'] as const;
   protected readonly period = signal('today');
   protected readonly from = signal(this.isoDate(new Date()));
   protected readonly to = signal(this.isoDate(new Date()));
@@ -82,6 +83,34 @@ export class AdminDashboardComponent implements OnInit {
   protected readonly peakMax = computed(() =>
     Math.max(1, ...(this.data()?.peakHours.map((row) => row.orders) ?? [1]))
   );
+
+  showSoldDetail(): boolean {
+    return this.period() === 'today' || (this.period() === 'custom' && this.from() === this.to());
+  }
+
+  private customDays(): number {
+    const start = new Date(this.from());
+    const end = new Date(this.to());
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+      return 1;
+    }
+    return Math.max(1, Math.round(Math.abs(end.getTime() - start.getTime()) / 86400000) + 1);
+  }
+
+  showSoldGrain(grain: 'daily' | 'weekly' | 'monthly'): boolean {
+    if (this.showSoldDetail()) {
+      return false;
+    }
+    const period = this.period();
+    const days = this.customDays();
+    if (grain === 'daily') {
+      return period === '7d' || (period === 'custom' && days <= 8);
+    }
+    if (grain === 'weekly') {
+      return period === '7d' || period === '30d' || (period === 'custom' && days <= 92);
+    }
+    return period === '30d' || period === '3m' || period === '1y' || (period === 'custom' && days > 21);
+  }
 
   ngOnInit(): void {
     this.load();

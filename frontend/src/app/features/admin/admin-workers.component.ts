@@ -25,20 +25,26 @@ export class AdminWorkersComponent implements OnInit {
   }
 
   other(): WorkerAccount[] {
-    return this.workers().filter((worker) => worker.status === 'REJECTED' || worker.status === 'DEACTIVATED');
+    return this.workers().filter((worker) => worker.status === 'REJECTED');
   }
 
   load(): void {
     this.admin.workers().subscribe({
-      next: (res) => this.workers.set(res.workers),
+      next: (res) => this.workers.set(res.workers.filter((worker) => worker.status !== 'DEACTIVATED')),
       error: () => this.error.set('Unable to load workers.'),
     });
   }
 
   update(id: string, action: 'approve' | 'reject' | 'deactivate'): void {
+    if (action === 'deactivate') {
+      this.workers.update((list) => list.filter((worker) => worker.id !== id));
+    }
     this.admin.updateWorker(id, action).subscribe({
       next: () => this.load(),
-      error: () => this.error.set('Unable to update worker.'),
+      error: () => {
+        this.error.set('Unable to update worker.');
+        this.load();
+      },
     });
   }
 }

@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { HomeMenuBoard, HomeStation } from '../../core/models/home.model';
@@ -67,7 +74,7 @@ export class HomeComponent {
   ];
 
   constructor() {
-    this.load();
+    afterNextRender(() => this.load());
   }
 
   retry(): void {

@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response, Router } from 'express';
-import { adminBadges, analytics, listWorkers, resetAnalytics, updateWorkerStatus } from '../controllers/admin.controller';
+import { adminBadges, analytics, listChecklists, listWorkers, resetAnalytics, resetChecklists, updateWorkerStatus } from '../controllers/admin.controller';
 import { listPendingSales, reviewSale } from '../controllers/sales.controller';
 import { requireAdmin, requireAuth } from '../middleware/auth';
 
@@ -16,5 +16,7 @@ adminRouter.patch('/workers/:id', wrap(updateWorkerStatus));
 adminRouter.get('/analytics', wrap(analytics));
 adminRouter.post('/analytics/reset', wrap(resetAnalytics));
 adminRouter.get('/badges', wrap(adminBadges));
+adminRouter.get('/checklists', wrap(listChecklists));
+adminRouter.post('/checklists/reset', wrap(resetChecklists));
 adminRouter.get('/sales', wrap(listPendingSales));
 adminRouter.patch('/sales/:id', wrap(reviewSale));

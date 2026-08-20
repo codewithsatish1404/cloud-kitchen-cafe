@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { tap } from 'rxjs';
-import { AnalyticsPayload, PendingSale, WorkerAccount } from '../models/auth.model';
+import { AnalyticsPayload, ChecklistRecord, PendingSale, WorkerAccount } from '../models/auth.model';
 
 @Injectable({ providedIn: 'root' })
 export class AdminService {
@@ -9,12 +9,14 @@ export class AdminService {
 
   readonly pendingSales = signal(0);
   readonly pendingWorkers = signal(0);
+  readonly checklistCount = signal(0);
 
   loadBadges() {
-    return this.http.get<{ pendingSales: number; pendingWorkers: number }>('/api/admin/badges').pipe(
+    return this.http.get<{ pendingSales: number; pendingWorkers: number; checklistCount?: number }>('/api/admin/badges').pipe(
       tap((res) => {
         this.pendingSales.set(res.pendingSales);
         this.pendingWorkers.set(res.pendingWorkers);
+        this.checklistCount.set(res.checklistCount ?? 0);
       })
     );
   }
@@ -53,6 +55,18 @@ export class AdminService {
 
   reviewSale(id: string, action: 'verify' | 'reject') {
     return this.http.patch<{ sale: { id: string; status: string } }>(`/api/admin/sales/${id}`, { action }).pipe(
+      tap(() => this.loadBadges().subscribe({ error: () => undefined }))
+    );
+  }
+
+  checklists() {
+    return this.http.get<{ checklists: ChecklistRecord[] }>('/api/admin/checklists').pipe(
+      tap(() => this.loadBadges().subscribe({ error: () => undefined }))
+    );
+  }
+
+  resetChecklists(email: string, password: string) {
+    return this.http.post<{ message: string; deleted: number }>('/api/admin/checklists/reset', { email, password }).pipe(
       tap(() => this.loadBadges().subscribe({ error: () => undefined }))
     );
   }

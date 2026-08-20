@@ -12,10 +12,18 @@ function wrap(handler: (req: Request, res: Response) => Promise<void>) {
 
 const passwordGate = process.env.VITEST ? [] : [passwordLimiter];
 
-export const authRouter = Router();
-authRouter.post('/register', wrap(registerWorker));
-authRouter.post('/login', wrap(login));
-authRouter.post('/refresh', wrap(refresh));
-authRouter.post('/logout', wrap(logout));
-authRouter.get('/me', requireAuth, wrap(me));
-authRouter.post('/change-password', ...passwordGate, requireAuth, requireAdmin, wrap(changePassword));
+export const publicAuthRouter = Router();
+publicAuthRouter.post('/register', wrap(registerWorker));
+publicAuthRouter.post('/login', wrap(login));
+publicAuthRouter.post('/refresh', wrap(refresh));
+publicAuthRouter.post('/logout', wrap(logout));
+
+export const protectedAuthRouter = Router();
+protectedAuthRouter.get('/me', requireAuth, wrap(me));
+protectedAuthRouter.post(
+  '/change-password',
+  ...passwordGate,
+  requireAuth,
+  requireAdmin,
+  wrap(changePassword)
+);

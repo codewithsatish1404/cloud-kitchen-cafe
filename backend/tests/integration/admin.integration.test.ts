@@ -52,8 +52,11 @@ describe('Phase 4 — Admin', () => {
       .send({ action: 'deactivate' });
     expect(deactivated.body.worker.status).toBe('DEACTIVATED');
 
+    const after = await request(getApp()).get('/api/admin/workers').set(headers);
+    expect(after.body.workers.find((item: { email: string }) => item.email === email)).toBeUndefined();
+
     const loginRes = await request(getApp()).post('/api/auth/login').send({ email, password: WORKER_PASSWORD });
-    expect(loginRes.status).toBe(403);
+    expect(loginRes.status).toBe(401);
   });
 
   it('rejects a worker registration', async () => {

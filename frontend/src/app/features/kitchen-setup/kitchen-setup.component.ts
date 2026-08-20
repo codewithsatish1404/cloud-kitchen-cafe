@@ -54,6 +54,9 @@ export class KitchenSetupComponent implements OnInit {
   protected readonly openSection = signal<SectionId>('daily');
   protected readonly checked = signal<Set<string>>(new Set());
   protected readonly stations = signal<KitchenStation[]>([]);
+  protected readonly submitMessage = signal('');
+  protected readonly submitError = signal('');
+  protected readonly submitting = signal(false);
 
   ngOnInit(): void {
     this.recipeService
@@ -67,6 +70,8 @@ export class KitchenSetupComponent implements OnInit {
 
   toggleSection(id: SectionId): void {
     this.openSection.set(id);
+    this.submitMessage.set('');
+    this.submitError.set('');
   }
 
   isOpen(id: SectionId): boolean {
@@ -87,6 +92,45 @@ export class KitchenSetupComponent implements OnInit {
 
   isChecked(id: string): boolean {
     return this.checked().has(id);
+  }
+
+  isChecklistSection(id: SectionId): boolean {
+    return id === 'daily' || id === 'weekly' || id === 'monthly';
+  }
+
+  submitChecklist(): void {
+    const sectionId = this.openSection();
+    if (!this.isChecklistSection(sectionId)) {
+      return;
+    }
+
+    const items = this.checklistFor(sectionId).map((item) => ({
+      id: item.id,
+      label: item.label,
+      detail: item.detail ?? '',
+      checked: this.isChecked(item.id),
+    }));
+
+    this.submitMessage.set('');
+    this.submitError.set('');
+    this.submitting.set(true);
+    this.recipeService.submitChecklist({ sectionId, items }).subscribe({
+      next: (res) => {
+        this.submitting.set(false);
+        this.submitMessage.set(res.message);
+        this.checked.update((current) => {
+          const next = new Set(current);
+          for (const item of items) {
+            next.delete(item.id);
+          }
+          return next;
+        });
+      },
+      error: (err) => {
+        this.submitting.set(false);
+        this.submitError.set(err.error?.message || 'Unable to submit this checklist.');
+      },
+    });
   }
 
   fillingStations(): KitchenStation[] {
