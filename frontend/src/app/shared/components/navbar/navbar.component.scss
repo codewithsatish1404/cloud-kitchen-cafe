@@ -9,11 +9,13 @@
 }
 
 .navbar__inner {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   height: 100%;
-  gap: 1rem;
+  gap: 0.75rem;
+  min-width: 0;
 }
 
 .navbar__brand {
@@ -22,7 +24,8 @@
   gap: 0.75rem;
   text-decoration: none;
   color: var(--color-text);
-  flex-shrink: 0;
+  flex: 1 1 auto;
+  min-width: 0;
 
   &:hover {
     color: var(--color-primary);
@@ -45,12 +48,16 @@
   display: flex;
   flex-direction: column;
   line-height: 1.2;
+  min-width: 0;
 }
 
 .navbar__brand-name {
   font-size: 1rem;
   font-weight: 700;
   color: var(--color-primary-dark);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .navbar__brand-tag {
@@ -68,6 +75,8 @@
   width: 44px;
   height: 44px;
   padding: 0;
+  margin-left: auto;
+  flex-shrink: 0;
   background: none;
   border: none;
   border-radius: var(--radius-sm);
@@ -140,6 +149,7 @@
   margin-top: 0.75rem;
   padding-top: 0.85rem;
   border-top: 1px solid var(--color-border);
+  min-width: 0;
 }
 
 .navbar__user {
@@ -228,30 +238,73 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 379px) {
+  .navbar__brand-tag {
+    display: none;
+  }
+
+  .navbar__logo {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (max-width: 991px) {
   .navbar__nav {
     position: absolute;
     top: var(--navbar-height);
     left: 0;
     right: 0;
+    z-index: 110;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    max-height: calc(100dvh - var(--navbar-height));
+    overflow-x: hidden;
+    overflow-y: auto;
     background: var(--color-surface);
     border-bottom: 1px solid var(--color-border);
     box-shadow: var(--shadow-md);
     padding: 1rem 1.25rem 1.25rem;
 
     &--open {
-      display: block;
+      display: flex;
     }
   }
 
+  .navbar__list,
+  .navbar__item {
+    width: 100%;
+  }
+
+  .navbar__auth {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: 0.65rem;
+  }
+
+  .navbar__user {
+    width: 100%;
+    flex: 0 0 auto;
+  }
+
+  .navbar__text-link,
   .navbar__icon-btn {
     width: 100%;
+    justify-content: center;
+    min-height: 44px;
   }
 }
 
-@media (min-width: 768px) {
+@media (min-width: 992px) {
   .navbar__toggle {
     display: none;
+  }
+
+  .navbar__brand {
+    flex: 0 0 auto;
   }
 
   .navbar__nav {
@@ -284,9 +337,7 @@
     flex: 0 1 auto;
     max-width: 160px;
   }
-}
 
-@media (min-width: 992px) {
   .navbar__brand-name {
     font-size: 1.125rem;
   }
