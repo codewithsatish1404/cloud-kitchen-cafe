@@ -16,28 +16,23 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
   const router = inject(Router);
   const isApi = req.url.startsWith('/api/') || req.url.includes('/api/');
-  const isAuthApi = req.url.includes('/api/auth/');
-  const skipAuth =
+  const isRefresh = req.url.includes('/api/auth/refresh');
+  const skipRefresh =
     req.url.includes('/api/auth/login') ||
     req.url.includes('/api/auth/register') ||
-    req.url.includes('/api/auth/refresh');
-  const token = auth.accessToken();
+    isRefresh;
   let outgoing = req;
 
-  if (isApi && token && !skipAuth) {
+  if (isApi) {
     outgoing = req.clone({
-      setHeaders: {
-        Authorization: `Bearer ${token}`,
-        'Cache-Control': 'no-store',
-      },
+      withCredentials: true,
+      setHeaders: { 'Cache-Control': 'no-store' },
     });
-  } else if (isAuthApi) {
-    outgoing = req.clone({ setHeaders: { 'Cache-Control': 'no-store' } });
   }
 
   return next(outgoing).pipe(
     catchError((error: HttpErrorResponse) => {
-      if (error.status !== 401 || isAuthApi || !auth.refreshToken()) {
+      if (error.status !== 401 || skipRefresh) {
         return throwError(() => error);
       }
 
@@ -51,19 +46,12 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       }
 
       return refreshInFlight$.pipe(
-        switchMap(() =>
-          next(
-            req.clone({
-              setHeaders: {
-                Authorization: `Bearer ${auth.accessToken()}`,
-                'Cache-Control': 'no-store',
-              },
-            })
-          )
-        ),
+        switchMap(() => next(outgoing.clone({ withCredentials: true }))),
         catchError((refreshError) => {
           auth.clearSession();
-          void router.navigate(['/login']);
+          if (!req.url.includes('/api/auth/me')) {
+            void router.navigate(['/login']);
+          }
           return throwError(() => refreshError);
         })
       );

@@ -26,23 +26,23 @@ describe('Phase 5 — Sales', () => {
     const recipes = await request(getApp())
       .get('/api/recipes')
       .query({ search: 'Zesty' })
-      .set(auth(admin.accessToken));
+      .set(auth(admin));
     const recipeId = recipes.body.recipes[0].id;
 
     const created = await request(getApp())
       .post('/api/sales')
-      .set(auth(worker.accessToken))
+      .set(auth(worker))
       .send({ recipeId, quantity: 2, action: 'add', size: 'regular' });
     expect(created.status).toBe(201);
     expect(created.body.sale.status).toBe('PENDING');
     const saleId = created.body.sale.id;
 
-    const pending = await request(getApp()).get('/api/admin/sales').set(auth(admin.accessToken));
+    const pending = await request(getApp()).get('/api/admin/sales').set(auth(admin));
     expect(pending.body.sales.some((sale: { id: string }) => sale.id === saleId)).toBe(true);
 
     const verified = await request(getApp())
       .patch(`/api/admin/sales/${saleId}`)
-      .set(auth(admin.accessToken))
+      .set(auth(admin))
       .send({ action: 'verify' });
     expect(verified.status).toBe(200);
     expect(verified.body.sale.status).toBe('VERIFIED');
@@ -50,7 +50,7 @@ describe('Phase 5 — Sales', () => {
     const analytics = await request(getApp())
       .get('/api/admin/analytics')
       .query({ period: '1y' })
-      .set(auth(admin.accessToken));
+      .set(auth(admin));
     expect(analytics.status).toBe(200);
     expect(analytics.body.orderCount).toBeGreaterThanOrEqual(1);
     expect(analytics.body.totalRevenue).toBeGreaterThanOrEqual(300);
@@ -62,17 +62,17 @@ describe('Phase 5 — Sales', () => {
     const recipes = await request(getApp())
       .get('/api/recipes')
       .query({ search: 'Avocado' })
-      .set(auth(admin.accessToken));
+      .set(auth(admin));
     const recipeId = recipes.body.recipes[0].id;
 
     const created = await request(getApp())
       .post('/api/sales')
-      .set(auth(worker.accessToken))
+      .set(auth(worker))
       .send({ recipeId, quantity: 1, action: 'add', size: 'regular' });
 
     const rejected = await request(getApp())
       .patch(`/api/admin/sales/${created.body.sale.id}`)
-      .set(auth(admin.accessToken))
+      .set(auth(admin))
       .send({ action: 'reject' });
     expect(rejected.status).toBe(200);
     expect(rejected.body.sale.status).toBe('REJECTED');

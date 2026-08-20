@@ -149,10 +149,9 @@ export async function login(email: string, password: string) {
   if (res.status !== 200) {
     throw new Error(`Login failed for ${email}: ${res.status} ${JSON.stringify(res.body)}`);
   }
-  return res.body as {
-    accessToken: string;
-    refreshToken: string;
-    user: { id: string; role: string; status: string; email: string };
+  return {
+    user: res.body.user as { id: string; role: string; status: string; email: string },
+    cookies: cookieHeader(res),
   };
 }
 
@@ -167,17 +166,18 @@ export async function registerAndApproveWorker(email: string) {
     password: WORKER_PASSWORD,
   });
   const admin = await loginAdmin();
-  const workers = await request(getApp())
-    .get('/api/admin/workers')
-    .set('Authorization', `Bearer ${admin.accessToken}`);
+  const workers = await request(getApp()).get('/api/admin/workers').set(auth(admin));
   const worker = workers.body.workers.find((item: { email: string }) => item.email === email);
-  await request(getApp())
-    .patch(`/api/admin/workers/${worker.id}`)
-    .set('Authorization', `Bearer ${admin.accessToken}`)
-    .send({ action: 'approve' });
+  await request(getApp()).patch(`/api/admin/workers/${worker.id}`).set(auth(admin)).send({ action: 'approve' });
   return login(email, WORKER_PASSWORD);
 }
 
-export function auth(token: string) {
-  return { Authorization: `Bearer ${token}` };
+export function cookieHeader(res: request.Response): string {
+  const raw = res.headers['set-cookie'];
+  const list = !raw ? [] : Array.isArray(raw) ? raw : [raw];
+  return list.map((item) => String(item).split(';')[0]).join('; ');
+}
+
+export function auth(session: { cookies: string }) {
+  return { Cookie: session.cookies };
 }

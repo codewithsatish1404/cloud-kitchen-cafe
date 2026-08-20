@@ -1,0 +1,51 @@
+<section class="security-card">
+  <h2>Change password</h2>
+  <p class="muted">You will be signed out after a successful change and must log in with the new password.</p>
+
+  @if (error()) {
+    <div class="auth__error">{{ error() }}</div>
+  }
+  @if (message()) {
+    <div class="auth__notice">{{ message() }}</div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <label>
+      Current password
+      <span class="auth__password">
+        <input
+          [type]="showCurrent() ? 'text' : 'password'"
+          formControlName="currentPassword"
+          autocomplete="current-password"
+          maxlength="128"
+        />
+        <button type="button" (click)="showCurrent.set(!showCurrent())">{{ showCurrent() ? 'Hide' : 'Show' }}</button>
+      </span>
+    </label>
+
+    <label>
+      New password
+      <span class="auth__password">
+        <input
+          [type]="showNew() ? 'text' : 'password'"
+          formControlName="newPassword"
+          autocomplete="new-password"
+          maxlength="128"
+        />
+        <button type="button" (click)="showNew.set(!showNew())">{{ showNew() ? 'Hide' : 'Show' }}</button>
+      </span>
+      <span class="muted">{{ policy }}</span>
+    </label>
+
+    <label>
+      Confirm new password
+      <input type="password" formControlName="confirmPassword" autocomplete="new-password" maxlength="128" />
+    </label>
+
+    <div class="row-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="loading()">
+        {{ loading() ? 'Updating…' : 'Change password' }}
+      </button>
+    </div>
+  </form>
+</section>

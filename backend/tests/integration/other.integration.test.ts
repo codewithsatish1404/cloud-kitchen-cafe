@@ -29,7 +29,7 @@ describe('Phase 6 — Home and kitchen', () => {
     expect(denied.status).toBe(401);
 
     const admin = await loginAdmin();
-    const res = await request(getApp()).get('/api/kitchen/methods').set(auth(admin.accessToken));
+    const res = await request(getApp()).get('/api/kitchen/methods').set(auth(admin));
     expect(res.status).toBe(200);
     expect(res.body.stations.length).toBeGreaterThan(0);
     const burger = res.body.stations.find((station: { category: string }) => station.category === 'burger');

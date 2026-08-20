@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import { Request, Response } from 'express';
 import { signAccessToken } from '../middleware/auth';
 import { User } from '../models/User';
+import { clearAuthCookies, readCookie, REFRESH_COOKIE, setAuthCookies } from '../utils/cookies';
 import { hashToken, isValidEmail, signRefreshToken, verifyRefreshToken } from '../utils/tokens';
 
 const DUMMY_PASSWORD_HASH = '$2a$12$C6UzMDM.H6dfI/f/IKcEeOXhEoEhEoEhEoEhEoEhEoEhEoEhEoEhE';
@@ -88,11 +89,12 @@ export async function login(req: Request, res: Response): Promise<void> {
   }
 
   const tokens = await issueTokens(String(user._id), user.role as 'ADMIN' | 'WORKER', user.email);
-  res.json({ user: publicUser(user), ...tokens });
+  setAuthCookies(res, tokens.accessToken, tokens.refreshToken);
+  res.json({ user: publicUser(user) });
 }
 
 export async function refresh(req: Request, res: Response): Promise<void> {
-  const refreshToken = String(req.body?.refreshToken ?? '');
+  const refreshToken = readCookie(req, REFRESH_COOKIE);
   if (!refreshToken) {
     res.status(401).json({ message: 'Please sign in to continue.' });
     return;
@@ -119,17 +121,24 @@ export async function refresh(req: Request, res: Response): Promise<void> {
       user.refreshTokens = user.refreshTokens.slice(-8);
     }
     await user.save();
-    res.json({ user: publicUser(user), accessToken, refreshToken: nextRefresh });
+    setAuthCookies(res, accessToken, nextRefresh);
+    res.json({ user: publicUser(user) });
   } catch {
     res.status(401).json({ message: 'Please sign in to continue.' });
   }
 }
 
 export async function logout(req: Request, res: Response): Promise<void> {
-  const refreshToken = String(req.body?.refreshToken ?? '');
-  if (refreshToken && req.user?.id) {
-    await User.findByIdAndUpdate(req.user.id, { $pull: { refreshTokens: hashToken(refreshToken) } });
+  const refreshToken = readCookie(req, REFRESH_COOKIE);
+  if (refreshToken) {
+    try {
+      const payload = verifyRefreshToken(refreshToken);
+      await User.findByIdAndUpdate(payload.sub, { $pull: { refreshTokens: hashToken(refreshToken) } });
+    } catch {
+      /* Cookie is still cleared below. */
+    }
   }
+  clearAuthCookies(res);
   res.json({ message: 'Signed out.' });
 }
 

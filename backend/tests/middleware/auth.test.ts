@@ -36,6 +36,25 @@ describe('auth middleware', () => {
     expect(next).not.toHaveBeenCalled();
   });
 
+  it('accepts an access token from the ck_access cookie', async () => {
+    const token = signAccessToken({
+      sub: '507f1f77bcf86cd799439011',
+      role: 'WORKER',
+      email: 'worker@cafe.com',
+    });
+    activeUserChain({
+      _id: '507f1f77bcf86cd799439011',
+      role: 'WORKER',
+      status: 'ACTIVE',
+      email: 'worker@cafe.com',
+    });
+    const req = mockReq({ headers: { cookie: `ck_access=${token}` } });
+    const next = vi.fn();
+    await requireAuth(req, mockRes(), next);
+    expect(next).toHaveBeenCalledOnce();
+    expect(req.user?.role).toBe('WORKER');
+  });
+
   it('rejects an invalid token', async () => {
     const res = mockRes();
     await requireAuth(mockReq({ headers: { authorization: 'Bearer not-a-jwt' } }), res, vi.fn());

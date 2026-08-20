@@ -116,10 +116,11 @@ describe('auth controller', () => {
   });
 
   describe('logout', () => {
-    it('always confirms sign-out', async () => {
+    it('always confirms sign-out and clears cookies', async () => {
       const res = mockRes();
-      await logout(mockReq({ body: {}, user: { id: '1', role: 'WORKER', email: 'w@c.com' } }), res);
+      await logout(mockReq({ body: {}, headers: {} }), res);
       expect(res.body).toEqual({ message: 'Signed out.' });
+      expect(res.clearCookieCalls.map((item) => item.name)).toEqual(['ck_access', 'ck_refresh']);
     });
   });
 

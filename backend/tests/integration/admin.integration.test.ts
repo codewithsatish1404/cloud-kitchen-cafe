@@ -29,7 +29,7 @@ describe('Phase 4 — Admin', () => {
     });
 
     const admin = await loginAdmin();
-    const headers = auth(admin.accessToken);
+    const headers = auth(admin);
 
     const badges = await request(getApp()).get('/api/admin/badges').set(headers);
     expect(badges.status).toBe(200);
@@ -64,18 +64,18 @@ describe('Phase 4 — Admin', () => {
       password: WORKER_PASSWORD,
     });
     const admin = await loginAdmin();
-    const workers = await request(getApp()).get('/api/admin/workers').set(auth(admin.accessToken));
+    const workers = await request(getApp()).get('/api/admin/workers').set(auth(admin));
     const worker = workers.body.workers.find((item: { email: string }) => item.email === email);
     const res = await request(getApp())
       .patch(`/api/admin/workers/${worker.id}`)
-      .set(auth(admin.accessToken))
+      .set(auth(admin))
       .send({ action: 'reject' });
     expect(res.body.worker.status).toBe('REJECTED');
   });
 
   it('returns analytics for a period and can reset sales after password confirm', async () => {
     const admin = await loginAdmin();
-    const headers = auth(admin.accessToken);
+    const headers = auth(admin);
 
     const analytics = await request(getApp()).get('/api/admin/analytics').query({ period: 'today' }).set(headers);
     expect(analytics.status).toBe(200);

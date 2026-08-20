@@ -25,6 +25,7 @@ import { AdminService } from '../../core/services/admin.service';
               <span class="nav-badge">{{ admin.pendingWorkers() }}</span>
             }
           </a>
+          <a routerLink="/admin/security" routerLinkActive="active">Security</a>
         </nav>
         <router-outlet />
       </div>

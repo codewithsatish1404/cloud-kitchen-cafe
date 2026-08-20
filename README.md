@@ -51,9 +51,10 @@ App runs at `http://localhost:4200`
 | `/recipes` | All recipes (placeholder) |
 | `/recipes/:id` | Recipe detail (placeholder) |
 | `/kitchen-setup` | Kitchen setup (placeholder) |
-| `/login` | Authentication (placeholder) |
-| `/register` | Worker registration (placeholder) |
-| `/Admin` | Admin dashboard (placeholder) |
+| `/login` | Sign in |
+| `/register` | Worker registration |
+| `/admin` | Admin dashboard |
+| `/admin/security` | Admin password change |
 
 ## Tech Stack
 

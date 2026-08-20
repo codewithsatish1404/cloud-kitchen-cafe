@@ -82,6 +82,11 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./features/admin/admin-workers.component').then((m) => m.AdminWorkersComponent),
           },
+          {
+            path: 'security',
+            loadComponent: () =>
+              import('./features/admin/admin-security.component').then((m) => m.AdminSecurityComponent),
+          },
         ],
       },
       { path: 'Admin', redirectTo: 'admin' },

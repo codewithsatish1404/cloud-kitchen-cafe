@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from 'express';
 import jwt, { type SignOptions } from 'jsonwebtoken';
 import { User } from '../models/User';
+import { ACCESS_COOKIE, readCookie } from '../utils/cookies';
 
 export interface AuthPayload {
   sub: string;
@@ -32,7 +33,8 @@ export function verifyAccessToken(token: string): AuthPayload {
 
 export async function requireAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
   const header = req.headers.authorization;
-  const token = header?.startsWith('Bearer ') ? header.slice(7) : '';
+  const bearer = header?.startsWith('Bearer ') ? header.slice(7) : '';
+  const token = readCookie(req, ACCESS_COOKIE) || bearer;
 
   if (!token) {
     res.status(401).json({ message: 'Please sign in to continue.' });

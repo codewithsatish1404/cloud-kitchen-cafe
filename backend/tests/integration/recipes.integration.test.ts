@@ -13,7 +13,7 @@ describe('Phase 3 — Recipes', () => {
 
   async function adminAuth() {
     const session = await loginAdmin();
-    return auth(session.accessToken);
+    return auth(session);
   }
 
   it('GET /api/recipes requires authentication', async () => {

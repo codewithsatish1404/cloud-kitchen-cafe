@@ -5,6 +5,7 @@ import {
   ADMIN_PASSWORD,
   WORKER_PASSWORD,
   auth,
+  cookieHeader,
   getApp,
   login,
   startIntegrationApp,
@@ -35,7 +36,7 @@ describe('Phase 2 — Authentication', () => {
     expect(loginRes.body.code).toBe('PENDING');
   });
 
-  it('POST /api/auth/login verifies password and returns JWTs for admin', async () => {
+  it('POST /api/auth/login verifies password and sets HttpOnly cookies for admin', async () => {
     const res = await request(getApp()).post('/api/auth/login').send({
       email: ADMIN_EMAIL,
       password: ADMIN_PASSWORD,
@@ -43,8 +44,17 @@ describe('Phase 2 — Authentication', () => {
     expect(res.status).toBe(200);
     expect(res.body.user.role).toBe('ADMIN');
     expect(res.body.user.status).toBe('ACTIVE');
-    expect(res.body.accessToken).toBeTruthy();
-    expect(res.body.refreshToken).toBeTruthy();
+    expect(res.body.accessToken).toBeUndefined();
+    expect(res.body.refreshToken).toBeUndefined();
+    expect(res.body.user.passwordHash).toBeUndefined();
+    expect(res.body.user.password).toBeUndefined();
+
+    const setCookie = res.headers['set-cookie'] ?? [];
+    const serialized = Array.isArray(setCookie) ? setCookie.join('\n') : String(setCookie);
+    expect(serialized).toMatch(/ck_access=/);
+    expect(serialized).toMatch(/ck_refresh=/);
+    expect(serialized).toMatch(/HttpOnly/i);
+    expect(serialized).not.toMatch(/password/i);
   });
 
   it('POST /api/auth/login rejects a wrong password', async () => {
@@ -55,12 +65,13 @@ describe('Phase 2 — Authentication', () => {
     expect(res.status).toBe(401);
   });
 
-  it('GET /api/auth/me uses JWT middleware and loads the user from MongoDB', async () => {
+  it('GET /api/auth/me uses the access cookie and loads the user from MongoDB', async () => {
     const session = await login(ADMIN_EMAIL, ADMIN_PASSWORD);
-    const res = await request(getApp()).get('/api/auth/me').set(auth(session.accessToken));
+    const res = await request(getApp()).get('/api/auth/me').set(auth(session));
     expect(res.status).toBe(200);
     expect(res.body.user.email).toBe(ADMIN_EMAIL);
     expect(res.body.user.role).toBe('ADMIN');
+    expect(res.body.user.passwordHash).toBeUndefined();
   });
 
   it('GET /api/auth/me rejects a missing token', async () => {
@@ -68,29 +79,30 @@ describe('Phase 2 — Authentication', () => {
     expect(res.status).toBe(401);
   });
 
-  it('POST /api/auth/refresh rotates the refresh token', async () => {
+  it('POST /api/auth/refresh rotates the refresh cookie', async () => {
     const session = await login(ADMIN_EMAIL, ADMIN_PASSWORD);
-    const res = await request(getApp()).post('/api/auth/refresh').send({ refreshToken: session.refreshToken });
+    const res = await request(getApp()).post('/api/auth/refresh').set(auth(session)).send({});
     expect(res.status).toBe(200);
-    expect(res.body.accessToken).toBeTruthy();
-    expect(res.body.refreshToken).toBeTruthy();
-    expect(res.body.refreshToken).not.toBe(session.refreshToken);
+    expect(res.body.user.email).toBe(ADMIN_EMAIL);
+    expect(res.body.accessToken).toBeUndefined();
+    expect(res.body.refreshToken).toBeUndefined();
 
-    const reused = await request(getApp()).post('/api/auth/refresh').send({ refreshToken: session.refreshToken });
+    const reused = await request(getApp()).post('/api/auth/refresh').set(auth(session)).send({});
     expect(reused.status).toBe(401);
+
+    const rotated = await request(getApp())
+      .post('/api/auth/refresh')
+      .set({ Cookie: cookieHeader(res) })
+      .send({});
+    expect(rotated.status).toBe(200);
   });
 
-  it('POST /api/auth/logout removes the refresh token', async () => {
+  it('POST /api/auth/logout removes the refresh token and clears cookies', async () => {
     const session = await login(ADMIN_EMAIL, ADMIN_PASSWORD);
-    const res = await request(getApp())
-      .post('/api/auth/logout')
-      .set(auth(session.accessToken))
-      .send({ refreshToken: session.refreshToken });
+    const res = await request(getApp()).post('/api/auth/logout').set(auth(session)).send({});
     expect(res.status).toBe(200);
 
-    const refreshRes = await request(getApp())
-      .post('/api/auth/refresh')
-      .send({ refreshToken: session.refreshToken });
+    const refreshRes = await request(getApp()).post('/api/auth/refresh').set(auth(session)).send({});
     expect(refreshRes.status).toBe(401);
   });
 });
