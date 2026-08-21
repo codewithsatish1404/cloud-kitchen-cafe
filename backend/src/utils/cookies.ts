@@ -65,6 +65,7 @@ function authCookieOptions(kind: 'access' | 'refresh'): CookieOptions {
     sameSite: isProd ? 'none' : 'lax',
     path: '/api',
     maxAge,
+    ...(isProd ? { partitioned: true } : {}),
   };
 }
 
@@ -80,6 +81,7 @@ export function clearAuthCookies(res: Response): void {
     secure: base.secure,
     sameSite: base.sameSite,
     httpOnly: true,
+    ...(base.partitioned ? { partitioned: true } : {}),
   };
   res.clearCookie(ACCESS_COOKIE, clearOpts);
   res.clearCookie(REFRESH_COOKIE, clearOpts);

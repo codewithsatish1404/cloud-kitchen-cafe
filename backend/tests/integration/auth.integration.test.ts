@@ -57,6 +57,25 @@ describe('Phase 2 — Authentication', () => {
     expect(serialized).not.toMatch(/password/i);
   });
 
+  it('sets Partitioned cross-site cookies when NODE_ENV is production', async () => {
+    const previous = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'production';
+    try {
+      const res = await request(getApp()).post('/api/auth/login').send({
+        email: ADMIN_EMAIL,
+        password: ADMIN_PASSWORD,
+      });
+      expect(res.status).toBe(200);
+      const setCookie = res.headers['set-cookie'] ?? [];
+      const serialized = Array.isArray(setCookie) ? setCookie.join('\n') : String(setCookie);
+      expect(serialized).toMatch(/SameSite=None/i);
+      expect(serialized).toMatch(/Secure/i);
+      expect(serialized).toMatch(/Partitioned/i);
+    } finally {
+      process.env.NODE_ENV = previous;
+    }
+  });
+
   it('POST /api/auth/login rejects a wrong password', async () => {
     const res = await request(getApp()).post('/api/auth/login').send({
       email: ADMIN_EMAIL,
