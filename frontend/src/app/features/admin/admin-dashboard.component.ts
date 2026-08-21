@@ -10,6 +10,7 @@ const RANGES = [
   { id: '7d', label: '7 Days' },
   { id: '30d', label: '30 Days' },
   { id: '3m', label: '3 Months' },
+  { id: '6m', label: '6 Months' },
   { id: '1y', label: '1 Year' },
   { id: 'custom', label: 'Custom' },
 ];
@@ -109,7 +110,7 @@ export class AdminDashboardComponent implements OnInit {
     if (grain === 'weekly') {
       return period === '7d' || period === '30d' || (period === 'custom' && days <= 92);
     }
-    return period === '30d' || period === '3m' || period === '1y' || (period === 'custom' && days > 21);
+    return period === '30d' || period === '3m' || period === '6m' || period === '1y' || (period === 'custom' && days > 21);
   }
 
   ngOnInit(): void {
@@ -142,6 +143,14 @@ export class AdminDashboardComponent implements OnInit {
 
   showPeak(row: { hour: number; orders: number }): boolean {
     return row.orders > 0 || (row.hour >= 8 && row.hour <= 22);
+  }
+
+  formatGrowth(value: number | null | undefined): string {
+    if (value == null || !Number.isFinite(value)) {
+      return '—';
+    }
+    const sign = value > 0 ? '+' : '';
+    return `${sign}${value.toFixed(1)}%`;
   }
 
   formatWhen(value: string): string {

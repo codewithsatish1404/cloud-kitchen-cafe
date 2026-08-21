@@ -94,8 +94,23 @@ describe('Phase 4 — Admin', () => {
     expect(reset.body.deleted).toBeGreaterThanOrEqual(0);
 
     const after = await request(getApp()).get('/api/admin/analytics').query({ period: '1y' }).set(headers);
+    expect(after.status).toBe(200);
     expect(after.body.orderCount).toBe(0);
     expect(after.body.totalRevenue).toBe(0);
+  });
+
+  it('returns analytics for each dashboard period without server errors', async () => {
+    const admin = await loginAdmin();
+    const headers = auth(admin);
+    for (const period of ['today', '7d', '30d', '3m', '6m']) {
+      const res = await request(getApp()).get('/api/admin/analytics').query({ period }).set(headers);
+      expect(res.status, period).toBe(200);
+      expect(res.body.period).toBe(period);
+      expect(res.body).toHaveProperty('saleGrowthPercent');
+      expect(res.body).toHaveProperty('ordersGrowthPercent');
+      expect(res.body.saleGrowthPercent === null || Number.isFinite(res.body.saleGrowthPercent)).toBe(true);
+      expect(res.body.ordersGrowthPercent === null || Number.isFinite(res.body.ordersGrowthPercent)).toBe(true);
+    }
   });
 
   it('blocks admin routes for anonymous callers', async () => {

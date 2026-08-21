@@ -6,7 +6,7 @@ import { Recipe } from '../models/Recipe';
 import { ChecklistSubmission } from '../models/ChecklistSubmission';
 import { isValidObjectId } from '../utils/query';
 
-const PERIODS = ['today', '7d', '30d', '3m', '1y', 'custom'] as const;
+const PERIODS = ['today', '7d', '30d', '3m', '6m', '1y', 'custom'] as const;
 type Period = (typeof PERIODS)[number];
 const TZ = 'Asia/Kolkata';
 
@@ -55,6 +55,8 @@ function periodBounds(period: Period, from?: string, to?: string): { start: Date
         return startOfDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29));
       case '3m':
         return startOfDay(new Date(now.getFullYear(), now.getMonth() - 3, now.getDate()));
+      case '6m':
+        return startOfDay(new Date(now.getFullYear(), now.getMonth() - 6, now.getDate()));
       case '1y':
         return startOfDay(new Date(now.getFullYear() - 1, now.getMonth(), now.getDate()));
       default:
@@ -127,6 +129,61 @@ function percent(part: number, total: number): number {
     return 0;
   }
   return Math.round((part / total) * 1000) / 10;
+}
+
+function previousPeriodBounds(period: Period, start: Date, end: Date): { start: Date; end: Date } {
+  const prevEnd = new Date(start.getTime() - 1);
+  switch (period) {
+    case 'today': {
+      const day = new Date(start);
+      day.setDate(day.getDate() - 1);
+      return { start: startOfDay(day), end: endOfDay(day) };
+    }
+    case '7d':
+      return {
+        start: startOfDay(new Date(start.getFullYear(), start.getMonth(), start.getDate() - 7)),
+        end: prevEnd,
+      };
+    case '30d':
+      return {
+        start: startOfDay(new Date(start.getFullYear(), start.getMonth(), start.getDate() - 30)),
+        end: prevEnd,
+      };
+    case '3m':
+      return {
+        start: startOfDay(new Date(start.getFullYear(), start.getMonth() - 3, start.getDate())),
+        end: prevEnd,
+      };
+    case '6m':
+      return {
+        start: startOfDay(new Date(start.getFullYear(), start.getMonth() - 6, start.getDate())),
+        end: prevEnd,
+      };
+    case '1y':
+      return {
+        start: startOfDay(new Date(start.getFullYear() - 1, start.getMonth(), start.getDate())),
+        end: prevEnd,
+      };
+    default: {
+      const duration = Math.max(0, end.getTime() - start.getTime());
+      return { start: new Date(prevEnd.getTime() - duration), end: prevEnd };
+    }
+  }
+}
+
+function growthPercent(current: number, previous: number): number | null {
+  if (!Number.isFinite(current) || !Number.isFinite(previous) || previous === 0) {
+    return current === 0 && previous === 0 ? 0 : null;
+  }
+  return Math.round(((current - previous) / previous) * 1000) / 10;
+}
+
+function rangeMatch(start: Date, end: Date) {
+  return {
+    status: 'VERIFIED',
+    submittedBy: { $ne: null },
+    $expr: { $and: [{ $gte: [dateExpr, start] }, { $lte: [dateExpr, end] }] },
+  };
 }
 
 type SoldAggRow = {
@@ -288,13 +345,11 @@ export async function analytics(req: Request, res: Response): Promise<void> {
   const rawPeriod = String(req.query.period ?? 'today').toLowerCase();
   const period: Period = PERIODS.includes(rawPeriod as Period) ? (rawPeriod as Period) : 'today';
   const { start, end } = periodBounds(period, String(req.query.from ?? ''), String(req.query.to ?? ''));
+  const previous = previousPeriodBounds(period, start, end);
   const { format, buckets } = seriesMeta(period, start, end);
 
-  const match = {
-    status: 'VERIFIED',
-    submittedBy: { $ne: null },
-    $expr: { $and: [{ $gte: [dateExpr, start] }, { $lte: [dateExpr, end] }] },
-  };
+  const match = rangeMatch(start, end);
+  const previousMatch = rangeMatch(previous.start, previous.end);
 
   const aggOpts = { maxTimeMS: 15000 } as const;
 
@@ -303,6 +358,7 @@ export async function analytics(req: Request, res: Response): Promise<void> {
 
   const [
     totalsRows,
+    previousTotalsRows,
     topRecipes,
     categoryPerformance,
     grouped,
@@ -321,6 +377,19 @@ export async function analytics(req: Request, res: Response): Promise<void> {
             orderCount: { $sum: { $cond: [{ $eq: ['$type', 'ADD'] }, 1, 0] } },
             totalItemsSold: { $sum: signedQty },
             customers: { $addToSet: '$submittedBy' },
+          },
+        },
+      ],
+      aggOpts
+    ),
+    Sale.aggregate(
+      [
+        { $match: previousMatch },
+        {
+          $group: {
+            _id: null,
+            totalRevenue: { $sum: signedRevenue },
+            orderCount: { $sum: { $cond: [{ $eq: ['$type', 'ADD'] }, 1, 0] } },
           },
         },
       ],
@@ -386,12 +455,9 @@ export async function analytics(req: Request, res: Response): Promise<void> {
       ],
       aggOpts
     ),
-    Sale.aggregate(
-      detailList
-        ? [{ $match: match }, { $sort: { verifiedAt: -1, createdAt: -1 } }]
-        : [{ $match: match }, { $sort: { verifiedAt: -1, createdAt: -1 } }, { $limit: 0 }],
-      aggOpts
-    ),
+    detailList
+      ? Sale.aggregate([{ $match: match }, { $sort: { verifiedAt: -1, createdAt: -1 } }], aggOpts)
+      : Promise.resolve([] as Record<string, never>[]),
     Sale.aggregate(
       [
         { $match: match },
@@ -420,6 +486,10 @@ export async function analytics(req: Request, res: Response): Promise<void> {
   const totalItemsSold = Math.max(0, totals?.totalItemsSold ?? 0);
   const aov = orderCount ? Math.round((totalRevenue / orderCount) * 100) / 100 : 0;
   const customerCount = Array.isArray(totals?.customers) ? totals.customers.filter(Boolean).length : 0;
+  const previousRevenue = Math.max(0, previousTotalsRows[0]?.totalRevenue ?? 0);
+  const previousOrders = Math.max(0, previousTotalsRows[0]?.orderCount ?? 0);
+  const saleGrowthPercent = growthPercent(totalRevenue, previousRevenue);
+  const ordersGrowthPercent = growthPercent(orderCount, previousOrders);
 
   const groupedMap = new Map(grouped.map((item) => [item._id, item]));
   const series = buckets.map((bucket) => {
@@ -446,6 +516,8 @@ export async function analytics(req: Request, res: Response): Promise<void> {
     aov,
     recipeCount,
     customerCount,
+    saleGrowthPercent,
+    ordersGrowthPercent,
     series,
     topRecipes: topRecipes.map((item) => ({
       id: String(item._id),

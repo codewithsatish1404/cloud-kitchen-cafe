@@ -29,6 +29,8 @@ export interface AnalyticsPayload {
   aov: number;
   recipeCount: number;
   customerCount: number;
+  saleGrowthPercent: number | null;
+  ordersGrowthPercent: number | null;
   series: { label: string; revenue: number; orders: number }[];
   topRecipes: TopRecipeItem[];
   categoryPerformance: { category: string; revenue: number; orders: number; percent: number }[];

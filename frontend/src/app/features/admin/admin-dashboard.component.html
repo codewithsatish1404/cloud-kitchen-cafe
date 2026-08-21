@@ -51,8 +51,12 @@
       <span>Total recipes</span>
     </article>
     <article class="stat-card">
-      <strong>{{ stats.customerCount }}</strong>
-      <span>Total customers</span>
+      <strong [class.growth-up]="(stats.saleGrowthPercent ?? 0) > 0" [class.growth-down]="(stats.saleGrowthPercent ?? 0) < 0">{{ formatGrowth(stats.saleGrowthPercent) }}</strong>
+      <span>Sale growth %</span>
+    </article>
+    <article class="stat-card">
+      <strong [class.growth-up]="(stats.ordersGrowthPercent ?? 0) > 0" [class.growth-down]="(stats.ordersGrowthPercent ?? 0) < 0">{{ formatGrowth(stats.ordersGrowthPercent) }}</strong>
+      <span>Orders growth %</span>
     </article>
   </section>
 

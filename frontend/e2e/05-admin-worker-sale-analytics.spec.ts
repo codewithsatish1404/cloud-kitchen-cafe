@@ -61,7 +61,8 @@ test.describe.serial('E2E 5–8 — worker sale, admin approve, verify, analytic
     await expect(page).toHaveURL(/\/admin\/dashboard/);
     await expect(page.getByText('Total sales / revenue')).toBeVisible();
     await expect(page.getByText('Number of orders')).toBeVisible();
-    await expect(page.getByText('Total items sold')).toBeVisible();
+    await expect(page.getByText('Sale growth %')).toBeVisible();
+    await expect(page.getByText('Orders growth %')).toBeVisible();
     await expect(page.locator('.stat-card').first()).toBeVisible();
   });
 });

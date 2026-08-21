@@ -72,6 +72,14 @@
   margin-bottom: 1.4rem;
 }
 
+.stat-card .growth-up {
+  color: var(--color-success);
+}
+
+.stat-card .growth-down {
+  color: var(--color-nonveg);
+}
+
 .dash-toolbar {
   display: flex;
   flex-wrap: wrap;
