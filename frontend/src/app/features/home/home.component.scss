@@ -311,6 +311,11 @@
   min-width: 0;
 }
 
+.taste__board {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .taste__board[data-tone='featured'] .taste__ribbon {
   background: var(--color-primary);
 }
